@@ -1,0 +1,52 @@
+---
+- name: "Vim | Install on Linux"
+  ansible.builtin.package:
+    name: "{{ 'vim-enhanced' if detected_package_manager in ['dnf', 'yum'] else 'vim' }}"
+    state: present
+  become: true
+  when:
+    - ansible_facts['system'] == 'Linux'
+    - can_install_packages | default(false) | bool
+
+- name: "Vim | Install on macOS"
+  community.general.homebrew:
+    name: vim
+    state: present
+  when:
+    - ansible_facts['system'] == 'Darwin'
+    - can_install_packages | default(false) | bool
+
+- name: "Vim | Manage ~/.vimrc"
+  vars:
+    vim_rc_path: "{{ ansible_facts['user_dir'] }}/.vimrc"
+    vim_rc_source: "{{ role_path }}/files/vimrc"
+  block:
+    - name: "Vim | Check existing config"
+      ansible.builtin.stat:
+        path: "{{ vim_rc_path }}"
+        follow: false
+      register: vim_rc
+
+    - name: "Vim | Refuse to replace a non-file config path"
+      ansible.builtin.assert:
+        that: not vim_rc.stat.exists or vim_rc.stat.isreg or vim_rc.stat.islnk
+        fail_msg: "{{ vim_rc_path }} is neither a regular file nor a symlink. Move it before running this role."
+
+    - name: "Vim | Back up existing config"
+      ansible.builtin.command:
+        argv:
+          - mv
+          - "{{ vim_rc_path }}"
+          - "{{ vim_rc_path }}.backup-{{ ansible_facts['date_time']['iso8601_basic'] }}"
+      when:
+        - not ansible_check_mode
+        - vim_rc.stat.exists
+        - (vim_rc.stat.lnk_source | default('')) != vim_rc_source
+      changed_when: true
+
+    - name: "Vim | Link config"
+      ansible.builtin.file:
+        src: "{{ vim_rc_source }}"
+        path: "{{ vim_rc_path }}"
+        state: link
+        force: "{{ ansible_check_mode }}"

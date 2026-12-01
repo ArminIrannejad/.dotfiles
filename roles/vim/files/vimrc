@@ -1,0 +1,58 @@
+set nocompatible
+set noexrc
+set encoding=utf-8
+filetype plugin indent on
+syntax enable
+
+let mapleader = ' '
+
+set number nowrap colorcolumn=80
+set tabstop=4 shiftwidth=4 softtabstop=4 expandtab
+set incsearch ignorecase smartcase
+set hidden laststatus=2
+set wildmenu wildmode=longest:full,full
+set path+=**
+set wildignore+=*/.git/*,*/node_modules/*
+
+set background=dark
+if filereadable($VIMRUNTIME . '/colors/habamax.vim')
+    colorscheme habamax
+endif
+
+if has('unnamedplus')
+    set clipboard+=unnamedplus
+endif
+
+if has('persistent_undo')
+    set undodir=~/.vim/undodir
+    if !isdirectory(&undodir)
+        silent! call mkdir(&undodir, 'p', 0700)
+    endif
+    set undofile
+endif
+
+" Search from the working directory; show matches in quickfix.
+if executable('rg')
+    set grepprg=rg\ --vimgrep\ --smart-case
+    set grepformat=%f:%l:%c:%m
+elseif executable('grep')
+    set grepprg=grep\ -RIn\ --exclude-dir=.git\ $*\ .
+    set grepformat=%f:%l:%m
+endif
+augroup dotfiles_quickfix
+    autocmd!
+    autocmd QuickFixCmdPost grep cwindow
+augroup END
+
+let g:netrw_banner = 0
+nnoremap ; :
+nnoremap <Leader>h <C-W>h
+nnoremap <Leader>j <C-W>j
+nnoremap <Leader>k <C-W>k
+nnoremap <Leader>l <C-W>l
+nnoremap <Leader><Leader> V
+nnoremap <Leader>pf :find<Space>
+nnoremap <Leader>ps :grep!<Space>
+nnoremap <Leader>pt :<C-U>Lexplore<CR>
+nnoremap <Leader>pv :<C-U>Explore<CR>
+nnoremap <Leader>u :<C-U>undolist<CR>
