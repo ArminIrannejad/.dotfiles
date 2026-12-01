@@ -32,7 +32,6 @@ if has('persistent_undo')
     set undofile
 endif
 
-" Search from the working directory; show matches in quickfix.
 if executable('rg')
     set grepprg=rg\ --vimgrep\ --smart-case
     set grepformat=%f:%l:%c:%m
@@ -47,10 +46,6 @@ augroup END
 
 let g:netrw_banner = 0
 nnoremap ; :
-nnoremap <Leader>h <C-W>h
-nnoremap <Leader>j <C-W>j
-nnoremap <Leader>k <C-W>k
-nnoremap <Leader>l <C-W>l
 nnoremap <Leader><Leader> V
 nnoremap <Leader>pf :find<Space>
 nnoremap <Leader>ps :grep!<Space>
