@@ -6,7 +6,8 @@ syntax enable
 
 let mapleader = ' '
 
-set number nowrap colorcolumn=80
+set number relativenumber nowrap colorcolumn=80
+set splitbelow splitright
 set tabstop=4 shiftwidth=4 softtabstop=4 expandtab
 set incsearch ignorecase smartcase
 set hidden laststatus=2
