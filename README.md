@@ -14,6 +14,15 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ArminIrannejad/.dotfiles
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/ArminIrannejad/.dotfiles/master/bin/dotfiles)" -- -t neovim,tmux
 ```
 
+### Pi
+
+Run `ansible-playbook main.yml -t pi` to set up Pi. In Pi, `/session` shows
+session stats; `/usage` shows subscription quota and reset times for the active
+provider.
+
+For the `openai` provider, quota lookup also needs `/login openai-codex` with
+the same ChatGPT account and workspace. Keep your `openai` model selected.
+Claude quota appears after Claude Code sends a usage report via `pi-claude-bridge`.
 
 Common examples:
 ```bash

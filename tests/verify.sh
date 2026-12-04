@@ -33,11 +33,14 @@ fi
 for f in AGENTS.md APPEND_SYSTEM.md; do
   if [ -L "$HOME/.pi/agent/$f" ]; then ok "$f linked"; else bad "$f is not linked"; fi
 done
-if pi list 2>/dev/null | grep -q 'npm:pi-claude-bridge'; then
-  ok "pi-claude-bridge installed"
-else
-  bad "pi-claude-bridge missing"
-fi
+pi_packages=$(pi list 2>/dev/null)
+for package in pi-claude-bridge @specode/pi-subscription-usage; do
+  if grep -Fq "npm:$package" <<< "$pi_packages"; then
+    ok "$package configured"
+  else
+    bad "$package missing"
+  fi
+done
 
 echo "== duckdb autocomplete =="
 # the CLI's Tab completion is the statically linked autocomplete extension
