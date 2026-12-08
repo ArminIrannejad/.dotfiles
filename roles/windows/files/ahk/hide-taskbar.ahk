@@ -3,9 +3,9 @@
 Persistent
 
 ; Hides the Windows taskbar on every monitor. Auto-hide is switched on while
-; this runs so no screen space is reserved. Win+T shows the taskbar until you
-; press it again. Quitting from the tray restores the previous auto-hide
-; setting and shows the taskbar again.
+; this runs so no screen space is reserved. Win+T docks the taskbar normally
+; until you press it again. Quitting from the tray restores the previous
+; auto-hide setting and shows the taskbar again.
 
 ABM_GETSTATE := 0x4
 ABM_SETSTATE := 0xA
@@ -27,18 +27,23 @@ hidden := true
 ToggleTaskbars() {
     global hidden := !hidden
     if hidden {
+        AppBarState(originalState | ABS_AUTOHIDE)
         HideTaskbars()
         SetTimer(HideTaskbars, 500)
     } else {
+        ; Turn auto-hide off too, otherwise the taskbar stays slid off screen.
         SetTimer(HideTaskbars, 0)
         ShowTaskbars()
+        AppBarState(originalState & ~ABS_AUTOHIDE)
     }
 }
 
+; ShowWindowAsync never waits on Explorer, so a busy Explorer can't stall the
+; script long enough for Windows to drop its keyboard hook (Win+T).
 HideTaskbars() {
     for title in TASKBARS {
         for hwnd in WinGetList(title)
-            WinHide(hwnd)
+            DllCall("ShowWindowAsync", "Ptr", hwnd, "Int", 0)
     }
 }
 
@@ -46,21 +51,19 @@ ShowTaskbars() {
     DetectHiddenWindows(true)
     for title in TASKBARS {
         for hwnd in WinGetList(title)
-            WinShow(hwnd)
+            DllCall("ShowWindowAsync", "Ptr", hwnd, "Int", 8)
     }
-    ; With auto-hide on, activating the taskbar slides it into view.
-    try WinActivate("ahk_class Shell_TrayWnd")
 }
 
 Restore(*) {
     SetTimer(HideTaskbars, 0)
-    DetectHiddenWindows(true)
-    AppBarState(originalState)
     ShowTaskbars()
+    AppBarState(originalState)
 }
 
 ; Reads the taskbar state, or sets it when a value is passed.
 AppBarState(state?) {
+    DetectHiddenWindows(true)
     data := Buffer(A_PtrSize = 8 ? 48 : 36, 0)
     NumPut("UInt", data.Size, data, 0)
     NumPut("Ptr", WinExist("ahk_class Shell_TrayWnd"), data, A_PtrSize = 8 ? 8 : 4)
