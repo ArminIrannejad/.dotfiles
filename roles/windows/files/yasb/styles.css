@@ -74,6 +74,35 @@
     min-width: 20px;
 }
 
+/* Tray */
+.systray {
+    background: transparent;
+    padding: 0 4px;
+}
+
+.systray .unpinned-container,
+.systray .pinned-container {
+    background: transparent;
+}
+
+.systray .button {
+    padding: 0 3px;
+}
+
+.systray .button:hover {
+    background: #292e42;
+}
+
+.systray .unpinned-visibility-btn {
+    color: var(--dim);
+    padding: 0 4px;
+}
+
+.systray .unpinned-visibility-btn:hover,
+.systray .unpinned-visibility-btn:checked {
+    color: var(--accent);
+}
+
 /* Media */
 .media-widget .label {
     color: var(--fg);

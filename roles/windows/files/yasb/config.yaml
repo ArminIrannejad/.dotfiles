@@ -1,4 +1,4 @@
-# Omarchy-style bar: workspaces, media | day and time | network, volume, battery, CPU, RAM.
+# Omarchy-style bar: workspaces, media | day and time | tray, network, volume, battery, CPU, RAM.
 watch_stylesheet: true
 watch_config: true
 debug: false
@@ -29,7 +29,7 @@ bars:
     widgets:
       left: ["glazewm_workspaces", "media"]
       center: ["clock"]
-      right: ["wifi", "volume", "battery", "cpu", "memory"]
+      right: ["systray", "wifi", "volume", "battery", "cpu", "memory"]
 
 widgets:
   glazewm_workspaces:
@@ -77,6 +77,23 @@ widgets:
         round_corners: false
         alignment: "center"
         direction: "down"
+
+  # App tray icons, collapsed behind the arrow. Alt+click an icon to pin it so
+  # it always shows. Win+T (hide-taskbar.ahk) still shows the real taskbar.
+  systray:
+    type: "yasb.systray.SystrayWidget"
+    options:
+      label_collapsed: "\uf053"
+      label_expanded: "\uf054"
+      label_position: "left"
+      icon_size: 14
+      pin_click_modifier: "alt"
+      show_unpinned: false
+      show_unpinned_button: true
+      show_battery: false
+      show_volume: false
+      show_network: false
+      tooltip: true
 
   # Right side, same clicks everywhere:
   #   left = open the Windows page, right = toggle details.
