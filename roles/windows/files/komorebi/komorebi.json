@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LGUG2Z/komorebi/v0.1.39/schema.json",
+  "window_container_behaviour": "Create",
+  "window_hiding_behaviour": "Cloak",
+  "cross_monitor_move_behaviour": "Insert",
+  "mouse_follows_focus": false,
+  "default_workspace_padding": 15,
+  "default_container_padding": 8,
+  "resize_delta": 24,
+  "border": true,
+  "border_width": 2,
+  "border_style": "Rounded",
+  "border_colours": {
+    "single": "#f55b5b",
+    "floating": "#f55b5b",
+    "monocle": "#f55b5b",
+    "unfocused": "#6c7086"
+  },
+  "toggle_float_placement": "Center",
+  "float_rule_placement": "Center",
+  "floating_applications": [
+    [
+      { "kind": "Exe", "id": "msrdc.exe", "matching_strategy": "Equals" },
+      { "kind": "Title", "id": "Emacs", "matching_strategy": "Contains" }
+    ]
+  ],
+  "ignore_rules": [
+    { "kind": "Exe", "id": "(?i)^taskmgr\\.exe$", "matching_strategy": "Regex" },
+    [
+      { "kind": "Title", "id": "(?i)^picture.in.picture$", "matching_strategy": "Regex" },
+      { "kind": "Class", "id": "^(Chrome_WidgetWin_1|MozillaDialogClass)$", "matching_strategy": "Regex" }
+    ],
+    [
+      { "kind": "Exe", "id": "(?i)^powertoys.*\\.exe$", "matching_strategy": "Regex" },
+      { "kind": "Class", "id": "^HwndWrapper\\[PowerToys\\.PowerAccent.*?\\]", "matching_strategy": "Regex" }
+    ],
+    [
+      { "kind": "Exe", "id": "(?i)^powertoys.*\\.exe$", "matching_strategy": "Regex" },
+      { "kind": "Title", "id": " - Peek$", "matching_strategy": "Regex" }
+    ],
+    [
+      { "kind": "Exe", "id": "(?i)^lively\\.exe$", "matching_strategy": "Regex" },
+      { "kind": "Class", "id": "HwndWrapper", "matching_strategy": "Contains" }
+    ]
+  ],
+  "monitors": [
+    {
+      "workspaces": [
+        { "name": "1", "layout": "BSP" },
+        { "name": "2", "layout": "BSP" },
+        { "name": "3", "layout": "BSP" },
+        { "name": "4", "layout": "BSP" },
+        { "name": "5", "layout": "BSP" },
+        { "name": "6", "layout": "BSP" },
+        { "name": "7", "layout": "BSP" },
+        { "name": "8", "layout": "BSP" },
+        { "name": "9", "layout": "BSP" },
+        { "name": "0", "layout": "BSP" }
+      ]
+    },
+    {
+      "workspaces": [{ "name": "·", "layout": "BSP" }]
+    }
+  ]
+}

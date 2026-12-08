@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LGUG2Z/komorebi/v0.1.39/schema.bar.json",
+  "monitor": {
+    "index": 0,
+    "work_area_offset": { "left": 0, "top": 26, "right": 0, "bottom": 0 }
+  },
+  "height": 26,
+  "font_family": "JetBrainsMono NF Regular",
+  "font_size": 12,
+  "icon_scale": 1.2,
+  "transparency_alpha": 255,
+  "padding": { "horizontal": 8, "vertical": 0 },
+  "widget_spacing": 14,
+  "theme": { "palette": "Base16", "name": "TokyoNightDark", "accent": "Base0D" },
+  "left_widgets": [
+    {
+      "Komorebi": {
+        "workspaces": { "enable": true, "hide_empty_workspaces": true }
+      }
+    }
+  ],
+  "center_widgets": [
+    {
+      "Time": { "enable": true, "format": { "Custom": "%A %H:%M" }, "label_prefix": "None" }
+    }
+  ],
+  "right_widgets": [
+    { "Cpu": { "enable": true, "label_prefix": "Icon" } },
+    { "Battery": { "enable": true, "label_prefix": "Icon" } }
+  ]
+}

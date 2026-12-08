@@ -14,6 +14,11 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ArminIrannejad/.dotfiles
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/ArminIrannejad/.dotfiles/master/bin/dotfiles)" -- -t neovim,tmux
 ```
 
+### Komorebi on Windows
+
+[Try the standalone Komorebi port](roles/windows/files/komorebi/README.md).
+It leaves GlazeWM and its config alone.
+
 ### Pi
 
 Run `ansible-playbook main.yml -t pi` to set up Pi. In Pi, `/session` shows
