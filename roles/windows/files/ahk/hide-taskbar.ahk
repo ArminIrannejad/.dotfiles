@@ -3,8 +3,9 @@
 Persistent
 
 ; Hides the Windows taskbar on every monitor. Auto-hide is switched on while
-; this runs so no screen space is reserved. Quitting from the tray restores
-; the previous auto-hide setting and shows the taskbar again.
+; this runs so no screen space is reserved. Win+T shows the taskbar until you
+; press it again. Quitting from the tray restores the previous auto-hide
+; setting and shows the taskbar again.
 
 ABM_GETSTATE := 0x4
 ABM_SETSTATE := 0xA
@@ -17,7 +18,22 @@ HideTaskbars()
 ; Explorer shows the taskbar again on some events, so keep hiding it.
 SetTimer(HideTaskbars, 500)
 OnExit(Restore)
-A_IconTip := "Taskbar hidden (quit to restore)"
+A_IconTip := "Taskbar hidden (Win+T to show, quit to restore)"
+hidden := true
+
+; Win+T normally cycles taskbar buttons, which is useless while it is hidden.
+#t::ToggleTaskbars()
+
+ToggleTaskbars() {
+    global hidden := !hidden
+    if hidden {
+        HideTaskbars()
+        SetTimer(HideTaskbars, 500)
+    } else {
+        SetTimer(HideTaskbars, 0)
+        ShowTaskbars()
+    }
+}
 
 HideTaskbars() {
     for title in TASKBARS {
@@ -26,14 +42,21 @@ HideTaskbars() {
     }
 }
 
-Restore(*) {
-    SetTimer(HideTaskbars, 0)
+ShowTaskbars() {
     DetectHiddenWindows(true)
-    AppBarState(originalState)
     for title in TASKBARS {
         for hwnd in WinGetList(title)
             WinShow(hwnd)
     }
+    ; With auto-hide on, activating the taskbar slides it into view.
+    try WinActivate("ahk_class Shell_TrayWnd")
+}
+
+Restore(*) {
+    SetTimer(HideTaskbars, 0)
+    DetectHiddenWindows(true)
+    AppBarState(originalState)
+    ShowTaskbars()
 }
 
 ; Reads the taskbar state, or sets it when a value is passed.
