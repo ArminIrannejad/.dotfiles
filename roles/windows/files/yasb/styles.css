@@ -146,7 +146,6 @@
     background: var(--accent);
 }
 
-.cpu-widget .status-critical,
 .memory-widget .status-critical {
     color: var(--red);
 }

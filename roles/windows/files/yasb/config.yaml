@@ -148,15 +148,21 @@ widgets:
         on_middle: "do_nothing"
         on_right: "toggle_label"
 
+  # cpu.cmd reads Windows counters: time busy (like htop) and the actual
+  # clock (like Task Manager's Speed). YASB's own CPU widget only sees the
+  # fixed base clock.
   cpu:
-    type: "yasb.cpu.CpuWidget"
+    type: "yasb.custom.CustomWidget"
     options:
-      label: "<span>\uf4bc</span>{info[percent][total]}%"
-      # psutil only reports the fixed base clock on Windows, so show per core
-      # load instead of MHz.
-      label_alt: "<span>\uf4bc</span>{info[percent][total]}% {info[histograms][cores]}"
-      update_interval: 2000
-      hide_decimal: true
+      class_name: "cpu-widget"
+      label: "<span>\uf4bc</span>{data[busy]}%"
+      label_alt: "<span>\uf4bc</span>{data[busy]}% {data[ghz]} GHz"
+      label_placeholder: "--"
+      exec_options:
+        # YASB splits run_cmd on spaces and escapes quotes, so keep it unquoted.
+        run_cmd: '%USERPROFILE%\.config\yasb\cpu.cmd'
+        run_interval: 3000
+        return_format: "json"
       callbacks:
         on_left: "exec taskmgr.exe"
         on_middle: "do_nothing"

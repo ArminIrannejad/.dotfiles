@@ -80,4 +80,5 @@
         dest: "{{ windows_home }}/.config/yasb/{{ item }}"
       loop:
         - config.yaml
+        - cpu.cmd
         - styles.css
