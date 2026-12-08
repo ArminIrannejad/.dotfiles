@@ -1,9 +1,7 @@
 general:
   # Commands to run when the WM has started (e.g. to run a script or launch
-  # another application). Here we are running a batch script to start Zebar.
-# startup_commands: ['shell-exec yasb.exe"']
-
-  startup_commands: [{{ ('shell-exec  "' ~ windows_home_native ~ '\\scoop\\apps\\yasb\\current\\yasb.exe"') | to_json }}]
+  # another application). Starts YASB through its CLI on PATH.
+  startup_commands: ["shell-exec yasbc start"]
 
   # Whether to automatically focus windows underneath the cursor.
   focus_follows_cursor: false
@@ -318,7 +316,7 @@ keybindings:
     bindings: ["alt+y"]
 
   # Restart yasb
-  - commands: ["shell-exec powershell -Command \"Stop-Process -Name yasb; Start-Process yasb\""]
+  - commands: ["shell-exec yasbc reload"]
     bindings: ["alt+shift+b"]
 
 
