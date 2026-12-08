@@ -28,6 +28,7 @@
         state: directory
       loop:
         - "{{ windows_home }}/.glzr/glazewm"
+        - "{{ windows_home }}/.config/yasb"
         - "{{ windows_documents }}/AutoHotkey"
 
     - name: "{{ role_name | capitalize }} | Copy WSL config"
@@ -71,3 +72,11 @@
       loop:
         - capslockholdandtap.ahk
         - real-prog-dvorak.ahk
+
+    - name: "{{ role_name | capitalize }} | Copy YASB config"
+      ansible.builtin.copy:
+        src: "yasb/{{ item }}"
+        dest: "{{ windows_home }}/.config/yasb/{{ item }}"
+      loop:
+        - config.yaml
+        - styles.css

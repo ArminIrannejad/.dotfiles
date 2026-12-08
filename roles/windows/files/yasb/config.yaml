@@ -1,0 +1,126 @@
+# Omarchy-style bar: workspaces | day and time | network, volume, battery, CPU, RAM.
+watch_stylesheet: true
+watch_config: true
+debug: false
+
+bars:
+  primary-bar:
+    enabled: true
+    screens: ["*"]
+    class_name: "yasb-bar"
+    alignment:
+      position: "top"
+      align: "center"
+    blur_effect:
+      enabled: false
+    animation:
+      enabled: false
+    window_flags:
+      always_on_top: false
+      windows_app_bar: true
+    dimensions:
+      width: "100%"
+      height: 26
+    padding:
+      top: 0
+      left: 0
+      bottom: 0
+      right: 0
+    widgets:
+      left: ["glazewm_workspaces"]
+      center: ["clock"]
+      right: ["wifi", "volume", "battery", "cpu", "memory"]
+
+widgets:
+  glazewm_workspaces:
+    type: "glazewm.workspaces.GlazewmWorkspacesWidget"
+    options:
+      offline_label: ""
+      hide_if_offline: true
+      hide_empty_workspaces: true
+
+  clock:
+    type: "yasb.clock.ClockWidget"
+    options:
+      label: "{%A %H:%M}"
+      label_alt: "{%A %d %B %Y}"
+      tooltip: false
+      callbacks:
+        on_left: "toggle_label"
+        on_middle: "do_nothing"
+        on_right: "toggle_calendar"
+      calendar:
+        blur: false
+        round_corners: false
+        alignment: "center"
+        direction: "down"
+
+  # Right side, same clicks everywhere:
+  #   left = open the Windows page, right = toggle details.
+  wifi:
+    type: "yasb.wifi.WifiWidget"
+    options:
+      label: "<span>{wifi_icon}</span>"
+      label_alt: "<span>{wifi_icon}</span>{wifi_name}"
+      ethernet_label: "<span>{wifi_icon}</span>"
+      ethernet_label_alt: "<span>{wifi_icon}</span>{ip_addr}"
+      update_interval: 5000
+      callbacks:
+        on_left: "exec explorer.exe ms-settings:network"
+        on_middle: "do_nothing"
+        on_right: "toggle_label"
+
+  # Middle-click mutes; scrolling changes the volume.
+  volume:
+    type: "yasb.volume.VolumeWidget"
+    options:
+      label: "<span>{icon}</span>"
+      label_alt: "<span>{icon}</span>{volume[percent]}%"
+      callbacks:
+        on_left: "exec explorer.exe ms-settings:sound"
+        on_middle: "toggle_mute"
+        on_right: "toggle_label"
+
+  battery:
+    type: "yasb.battery.BatteryWidget"
+    options:
+      label: "<span>{icon}</span>"
+      label_alt: "<span>{icon}</span>{percent}%"
+      charging_options:
+        icon_format: "{charging_icon}"
+        blink_charging_icon: false
+      status_icons:
+        icon_charging: "\U000F0084"
+        icon_critical: "\U000F007A"
+        icon_low: "\U000F007C"
+        icon_medium: "\U000F007F"
+        icon_high: "\U000F0081"
+        icon_full: "\U000F0079"
+      callbacks:
+        on_left: "exec explorer.exe ms-settings:batterysaver"
+        on_middle: "do_nothing"
+        on_right: "toggle_label"
+
+  cpu:
+    type: "yasb.cpu.CpuWidget"
+    options:
+      label: "<span>\uf4bc</span>{info[percent][total]}%"
+      label_alt: "<span>\uf4bc</span>{info[percent][total]}% {info[freq][current]:.0f} MHz"
+      update_interval: 2000
+      hide_decimal: true
+      callbacks:
+        on_left: "exec taskmgr.exe"
+        on_middle: "do_nothing"
+        on_right: "toggle_label"
+
+  memory:
+    type: "yasb.memory.MemoryWidget"
+    options:
+      label: "<span>\U000F035B</span>{virtual_mem_percent}%"
+      label_alt: "<span>\U000F035B</span>{virtual_mem_used} / {virtual_mem_total}"
+      update_interval: 5000
+      hide_decimal: true
+      callbacks:
+        on_left: "exec taskmgr.exe"
+        on_middle: "do_nothing"
+        on_right: "toggle_label"

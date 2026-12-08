@@ -1,0 +1,108 @@
+/* Omarchy-style flat bar, Tokyo Night colours. */
+:root {
+    --bg: #1a1b26;
+    --fg: #a9b1d6;
+    --bright: #c0caf5;
+    --dim: #565f89;
+    --accent: #7aa2f7;
+    --red: #f7768e;
+    --menu: #16161e;
+}
+
+* {
+    font-family: "JetBrainsMono NF";
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--fg);
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.yasb-bar {
+    background-color: var(--bg);
+    padding: 0 8px;
+}
+
+.widget {
+    padding: 0 7px;
+}
+
+.widget .label,
+.widget .label-alt {
+    padding: 0;
+}
+
+/* Workspaces: plain numbers, active in accent colour. */
+.glazewm-workspaces .ws-btn {
+    background: transparent;
+    padding: 0 6px;
+    color: var(--dim);
+}
+
+.glazewm-workspaces .ws-btn.populated {
+    color: var(--fg);
+}
+
+.glazewm-workspaces .ws-btn.active_populated,
+.glazewm-workspaces .ws-btn.active_empty {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.glazewm-workspaces .ws-btn:hover {
+    color: var(--bright);
+}
+
+/* Clock in the same blue as the active workspace. */
+.clock-widget .label {
+    color: var(--accent);
+}
+
+/* Right-side icons: same size and gap before any text. */
+.wifi-widget .icon,
+.volume-widget .icon,
+.battery-widget .icon,
+.cpu-widget .icon,
+.memory-widget .icon {
+    font-size: 13px;
+    padding-right: 5px;
+}
+
+/* The ethernet glyph is wider than its advance and gets clipped otherwise. */
+.wifi-widget .icon {
+    min-width: 20px;
+}
+
+.cpu-widget .status-critical,
+.memory-widget .status-critical {
+    color: var(--red);
+}
+
+.battery-widget .icon.status-critical,
+.battery-widget .icon.status-low {
+    color: var(--red);
+}
+
+/* Pop-ups */
+.calendar,
+.audio-menu {
+    background-color: var(--menu);
+    border: 1px solid #292e42;
+    padding: 8px;
+}
+
+.calendar .calendar-table::item {
+    background-color: transparent;
+    color: var(--fg);
+}
+
+.calendar .calendar-table::item:selected {
+    color: var(--accent);
+}
+
+.calendar .day-label,
+.calendar .month-label,
+.calendar .date-label {
+    color: var(--bright);
+}
