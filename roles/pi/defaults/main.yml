@@ -1,0 +1,3 @@
+---
+# pinned: npx @latest drifts off the chromium revision installed below
+pi_playwright_mcp_package: "@playwright/mcp@0.0.86"

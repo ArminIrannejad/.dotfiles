@@ -85,6 +85,44 @@
     dest: "{{ ansible_facts['user_dir'] }}/.pi/agent/settings.json"
     mode: "0600"
 
+# keep-alive: idle shutdown would drop the open browser and its login
+- name: "Pi | Check MCP adapter config"
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/.pi/agent/mcp-adapter.json"
+  register: pi_mcp_stat
+
+- name: "Pi | Read MCP adapter config"
+  ansible.builtin.slurp:
+    path: "{{ ansible_facts['user_dir'] }}/.pi/agent/mcp-adapter.json"
+  register: pi_mcp_file
+  when: pi_mcp_stat.stat.exists
+
+- name: "Pi | Merge managed MCP servers"
+  ansible.builtin.set_fact:
+    pi_merged_mcp: >-
+      {{
+        ((pi_mcp_file.content | b64decode | from_json)
+          if pi_mcp_stat.stat.exists else {})
+        | combine(lookup('ansible.builtin.template', 'mcp-adapter.json.j2') | from_json,
+                  recursive=true)
+      }}
+
+- name: "Pi | Write MCP adapter config"
+  ansible.builtin.copy:
+    content: "{{ pi_merged_mcp | to_nice_json }}\n"
+    dest: "{{ ansible_facts['user_dir'] }}/.pi/agent/mcp-adapter.json"
+    mode: "0600"
+
+- name: "Pi | Install Playwright MCP browser"
+  ansible.builtin.command:
+    cmd: npx -y -p {{ pi_playwright_mcp_package }} -- playwright install chromium
+    chdir: "{{ ansible_facts['user_dir'] }}"
+  environment:
+    PATH: "{{ bin_dir }}:{{ ansible_facts['env']['PATH'] }}"
+  register: pi_playwright_install
+  changed_when: "'downloaded to' in pi_playwright_install.stdout"
+  when: pi_node_check.rc == 0
+
 - name: "Pi | Install and update packages"
   ansible.builtin.command:
     cmd: >-
