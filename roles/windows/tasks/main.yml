@@ -71,6 +71,7 @@
         dest: "{{ windows_documents }}/AutoHotkey/{{ item }}"
       loop:
         - capslockholdandtap.ahk
+        - hide-taskbar.ahk
         - real-prog-dvorak.ahk
 
     - name: "{{ role_name | capitalize }} | Copy YASB config"
