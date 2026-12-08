@@ -116,6 +116,13 @@ widgets:
     options:
       label: "<span>{icon}</span>"
       label_alt: "<span>{icon}</span>{volume[percent]}%"
+      # Muted uses a struck-through speaker, the rest are the YASB defaults.
+      volume_icons:
+        - "\U000F0581"
+        - "\uf026"
+        - "\uf027"
+        - "\uf027"
+        - "\uf028"
       callbacks:
         on_left: "exec explorer.exe ms-settings:sound"
         on_middle: "toggle_mute"
