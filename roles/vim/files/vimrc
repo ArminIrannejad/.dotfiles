@@ -10,6 +10,7 @@ set number relativenumber nowrap colorcolumn=80
 set splitbelow splitright
 set tabstop=4 shiftwidth=4 softtabstop=4 expandtab
 set incsearch ignorecase smartcase
+set belloff=all
 set hidden laststatus=2
 set wildmenu wildmode=longest:full,full
 set path+=**
@@ -19,6 +20,10 @@ set background=dark
 if filereadable($VIMRUNTIME . '/colors/habamax.vim')
     colorscheme habamax
 endif
+
+" Dave Eddy's statusline: https://github.com/bahamas10/dotfiles/blob/master/vimrc
+let g:airline_powerline_fonts = 0
+let g:airline_theme = 'deus'
 
 if has('unnamedplus')
     set clipboard+=unnamedplus
@@ -46,6 +51,8 @@ augroup END
 
 let g:netrw_banner = 0
 nnoremap ; :
+nnoremap <C-d> <C-d>zz
+nnoremap <C-u> <C-u>zz
 nnoremap <Leader><Leader> V
 nnoremap <Leader>pf :find<Space>
 nnoremap <Leader>ps :grep!<Space>

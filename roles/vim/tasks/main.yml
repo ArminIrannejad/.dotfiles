@@ -16,6 +16,24 @@
     - ansible_facts['system'] == 'Darwin'
     - can_install_packages | default(false) | bool
 
+- name: "Vim | Check for git"
+  ansible.builtin.command: git --version
+  register: vim_git_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: "Vim | Install Airline statusline and themes"
+  ansible.builtin.git:
+    repo: "https://github.com/vim-airline/{{ item }}.git"
+    dest: "{{ ansible_facts['user_dir'] }}/.vim/pack/dotfiles/start/{{ item }}"
+    depth: 1
+    update: false
+  loop:
+    - vim-airline
+    - vim-airline-themes
+  when: vim_git_check.rc == 0
+
 - name: "Vim | Manage ~/.vimrc"
   vars:
     vim_rc_path: "{{ ansible_facts['user_dir'] }}/.vimrc"
