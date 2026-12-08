@@ -74,6 +74,49 @@
     min-width: 20px;
 }
 
+/* Media */
+.media-widget .label {
+    color: var(--fg);
+}
+
+.media-menu {
+    background-color: var(--menu);
+    border: 1px solid #292e42;
+    min-width: 360px;
+    max-width: 360px;
+}
+
+.media-menu .title,
+.media-menu .artist,
+.media-menu .source {
+    margin-left: 10px;
+}
+
+.media-menu .artist,
+.media-menu .playback-time {
+    color: var(--accent);
+}
+
+.media-menu .btn {
+    font-family: "Segoe Fluent Icons";
+    font-size: 18px;
+    color: var(--fg);
+    min-width: 36px;
+    min-height: 36px;
+}
+
+.media-menu .btn:hover {
+    color: var(--bright);
+}
+
+.media-menu .btn.disabled {
+    color: var(--dim);
+}
+
+.media-menu .progress-slider::sub-page {
+    background: var(--accent);
+}
+
 .cpu-widget .status-critical,
 .memory-widget .status-critical {
     color: var(--red);

@@ -1,4 +1,4 @@
-# Omarchy-style bar: workspaces | day and time | network, volume, battery, CPU, RAM.
+# Omarchy-style bar: workspaces, media | day and time | network, volume, battery, CPU, RAM.
 watch_stylesheet: true
 watch_config: true
 debug: false
@@ -27,7 +27,7 @@ bars:
       bottom: 0
       right: 0
     widgets:
-      left: ["glazewm_workspaces"]
+      left: ["glazewm_workspaces", "media"]
       center: ["clock"]
       right: ["wifi", "volume", "battery", "cpu", "memory"]
 
@@ -38,6 +38,29 @@ widgets:
       offline_label: ""
       hide_if_offline: true
       hide_empty_workspaces: true
+
+  # Only a note icon while something plays. Left-click shows or hides the
+  # track, right-click opens the player controls, middle-click plays/pauses.
+  media:
+    type: "yasb.media.MediaWidget"
+    options:
+      label: "\U000F0387"
+      label_alt: "\U000F0387  {title} - {artist}"
+      hide_empty: true
+      controls_hide: true
+      show_thumbnail: false
+      max_field_size:
+        label: 60
+        label_alt: 60
+      callbacks:
+        on_left: "toggle_label"
+        on_middle: "toggle_play_pause"
+        on_right: "toggle_media_menu"
+      media_menu:
+        blur: false
+        round_corners: false
+        alignment: "left"
+        direction: "down"
 
   clock:
     type: "yasb.clock.ClockWidget"
