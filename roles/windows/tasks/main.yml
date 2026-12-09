@@ -58,6 +58,11 @@
       failed_when: windows_glazewm_copy.rc not in [0, 3]
       check_mode: false
 
+    - name: "{{ role_name | capitalize }} | Copy GlazeWM autotile helper"
+      ansible.builtin.copy:
+        src: glazewm/autotile.ps1
+        dest: "{{ windows_home }}/.glzr/glazewm/autotile.ps1"
+
     - name: "{{ role_name | capitalize }} | Remove rendered GlazeWM config"
       ansible.builtin.file:
         path: "/tmp/dotfiles-glazewm-{{ ansible_facts['user_uid'] }}.yaml"

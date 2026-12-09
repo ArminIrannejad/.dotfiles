@@ -1,7 +1,12 @@
 general:
   # Commands to run when the WM has started (e.g. to run a script or launch
-  # another application). Starts YASB through its CLI on PATH.
-  startup_commands: ["shell-exec yasbc start"]
+  # another application). Starts YASB through its CLI on PATH, plus the
+  # BSP-like split helper (autotile.ps1).
+  startup_commands:
+    - "shell-exec yasbc start"
+    - >-
+      shell-exec --hide-window powershell.exe -NoProfile -NonInteractive
+      -ExecutionPolicy Bypass -File "%USERPROFILE%\.glzr\glazewm\autotile.ps1"
 
   # Whether to automatically focus windows underneath the cursor.
   focus_follows_cursor: false
@@ -299,9 +304,7 @@ keybindings:
   # Custom keybindings for applications
   # Open Windows Terminal wsl profile
     #- commands: ["shell-exec wt -w _quake"]
-  - commands: 
-    - toggle-tiling-direction
-    - shell-exec wt -f
+  - commands: ["shell-exec wt -f"]
     bindings: ["alt+enter"]
 
   # # Open Windows Terminal PowerShell profile
@@ -309,15 +312,11 @@ keybindings:
   #   bindings: ["alt+p"]
 
   # Open file explorer
-  - commands: 
-    - toggle-tiling-direction
-    - shell-exec explorer
+  - commands: ["shell-exec explorer"]
     bindings: ["alt+e"]
 
   # Open browser
-  - commands: 
-    - toggle-tiling-direction
-    - shell-exec brave
+  - commands: ["shell-exec brave"]
     bindings: ["alt+b"]
 
   # Open YouTube
