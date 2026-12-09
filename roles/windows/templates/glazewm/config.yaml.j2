@@ -328,6 +328,13 @@ keybindings:
   - commands: ["shell-exec yasbc reload"]
     bindings: ["alt+shift+b"]
 
+  # Show or hide the YASB bar.
+  - commands:
+      - >-
+        shell-exec --hide-window powershell.exe -NoProfile -NonInteractive
+        -ExecutionPolicy Bypass -File "%USERPROFILE%\.config\yasb\toggle.ps1"
+    bindings: ["alt+n"]
+
 
 # rosewater: &rosewater "#f5e0dc"
 

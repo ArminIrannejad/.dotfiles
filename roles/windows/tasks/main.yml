@@ -89,3 +89,4 @@
       loop:
         - cpu.cmd
         - styles.css
+        - toggle.ps1
