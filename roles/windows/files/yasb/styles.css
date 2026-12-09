@@ -25,6 +25,21 @@
     padding: 0 8px;
 }
 
+/* Keep a single app bar and paint only the three widget groups. */
+.yasb-islands {
+    background-color: transparent;
+}
+
+.yasb-islands .bar-island {
+    padding: 0;
+}
+
+.yasb-islands .bar-island > .container {
+    background-color: var(--bg);
+    border-radius: 8px;
+    padding: 0 8px;
+}
+
 .widget {
     padding: 0 7px;
 }

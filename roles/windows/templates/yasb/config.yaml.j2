@@ -7,7 +7,7 @@ bars:
   primary-bar:
     enabled: true
     screens: ["*"]
-    class_name: "yasb-bar"
+    class_name: "{{ 'yasb-islands' if windows_yasb_islands else 'yasb-bar' }}"
     alignment:
       position: "top"
       align: "center"
@@ -28,11 +28,38 @@ bars:
       bottom: 0
       right: {{ windows_outer_gap_px }}
     widgets:
+[% if windows_yasb_islands %]
+      left: ["left_island"]
+      center: ["center_island"]
+      right: ["right_island"]
+[% else %]
       left: ["glazewm_workspaces", "media"]
       center: ["clock"]
       right: ["systray", "wifi", "volume", "battery", "cpu", "memory"]
+[% endif %]
 
 widgets:
+[% if windows_yasb_islands %]
+  left_island:
+    type: "yasb.grouper.GrouperWidget"
+    options:
+      class_name: "bar-island"
+      widgets: ["glazewm_workspaces", "media"]
+      hide_empty: true
+
+  center_island:
+    type: "yasb.grouper.GrouperWidget"
+    options:
+      class_name: "bar-island"
+      widgets: ["clock"]
+
+  right_island:
+    type: "yasb.grouper.GrouperWidget"
+    options:
+      class_name: "bar-island"
+      widgets: ["systray", "wifi", "volume", "battery", "cpu", "memory"]
+[% endif %]
+
   glazewm_workspaces:
     type: "glazewm.workspaces.GlazewmWorkspacesWidget"
     options:
