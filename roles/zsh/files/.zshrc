@@ -54,3 +54,8 @@ export PATH="$HOME/.cargo/bin:$PATH"
 if [[ -r "$ZDOTDIR/local.zsh" ]]; then
   source "$ZDOTDIR/local.zsh"
 fi
+
+# Activate after local hooks so an existing mise setup isn't loaded twice.
+if (( ! $+functions[mise] )) && command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi

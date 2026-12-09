@@ -17,12 +17,22 @@ export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/go/bin:/usr/local/go/bin:$P
 
 echo "== binaries =="
 for b in bat btop cmake curl duckdb eza fastfetch fd fzf gh git go hyperfine java jq \
-         lua nvim node npm pi python3 rg starship tmux tree unzip wget zoxide zsh uv terraform podman; do
+         lua mise nvim node npm pi python3 rg starship tmux tree unzip wget zoxide zsh uv terraform podman; do
   check_cmd "$b" "$b"
 done
 check_cmd "rustup" rustup
 check_cmd "cargo"  cargo
 check_cmd "rustc"  rustc
+
+echo "== mise setup =="
+mise_config="$HOME/.config/mise/conf.d/dotfiles.toml"
+if [ -L "$mise_config" ]; then ok "mise settings linked"; else bad "mise settings not linked"; fi
+if mise settings get idiomatic_version_file_enable_tools | grep -qw node; then
+  ok "mise reads existing Node version files"
+else
+  bad "mise is not configured to read Node version files"
+fi
+if zsh -ic '(( $+functions[mise] ))'; then ok "mise activated in zsh"; else bad "mise not activated in zsh"; fi
 
 echo "== pi setup =="
 if node -e 'const [M,m,p]=process.versions.node.split(".").map(Number); process.exit(M>22||(M===22&&(m>19||(m===19&&p>=0)))?0:1)'; then

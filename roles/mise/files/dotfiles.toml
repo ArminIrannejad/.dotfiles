@@ -1,0 +1,3 @@
+[settings]
+# Honor existing .nvmrc and .node-version files without adding project config.
+idiomatic_version_file_enable_tools = ["node"]

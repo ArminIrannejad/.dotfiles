@@ -1,0 +1,31 @@
+---
+- name: "Mise | Check for an existing installation"
+  ansible.builtin.shell:
+    cmd: command -v mise
+  environment:
+    PATH: "{{ bin_dir }}:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
+  register: mise_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: "Mise | Install if missing"
+  ansible.builtin.include_tasks: "{{ mise_install_tasks }}"
+  vars:
+    mise_install_tasks: >-
+      {{ 'MacOSX.yml' if ansible_facts['distribution'] == 'MacOSX'
+         else 'Archlinux.yml' if ansible_facts['distribution'] == 'Archlinux' and (can_install_packages | default(false))
+         else 'install_upstream.yml' }}
+  when: mise_installed.rc != 0
+
+- name: "Mise | Ensure config directory exists"
+  ansible.builtin.file:
+    path: "{{ config_dir }}/mise/conf.d"
+    state: directory
+    mode: "0755"
+
+- name: "Mise | Link dotfiles settings without replacing personal config"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/dotfiles.toml"
+    dest: "{{ config_dir }}/mise/conf.d/dotfiles.toml"
+    state: link

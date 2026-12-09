@@ -1,0 +1,38 @@
+---
+- name: "Mise | Ensure user bin directory exists"
+  ansible.builtin.file:
+    path: "{{ bin_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: "Mise | Install with the upstream installer"
+  when: not ansible_check_mode
+  block:
+    - name: "Mise | Allocate temporary installer path"
+      ansible.builtin.tempfile:
+        state: file
+        suffix: .mise-install.sh
+      register: mise_installer
+
+    - name: "Mise | Download installer"
+      ansible.builtin.get_url:
+        url: https://mise.run
+        dest: "{{ mise_installer.path }}"
+        mode: "0600"
+        force: true
+
+    - name: "Mise | Run installer as the current user"
+      ansible.builtin.command:
+        argv:
+          - sh
+          - "{{ mise_installer.path }}"
+        creates: "{{ bin_dir }}/mise"
+      environment:
+        MISE_INSTALL_PATH: "{{ bin_dir }}/mise"
+        MISE_INSTALL_HELP: "0"
+  always:
+    - name: "Mise | Remove temporary installer"
+      ansible.builtin.file:
+        path: "{{ mise_installer.path }}"
+        state: absent
+      when: mise_installer.path is defined
