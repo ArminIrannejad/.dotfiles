@@ -74,11 +74,18 @@
         - hide-taskbar.ahk
         - real-prog-dvorak.ahk
 
-    - name: "{{ role_name | capitalize }} | Copy YASB config"
+    - name: "{{ role_name | capitalize }} | Render YASB config"
+      ansible.builtin.template:
+        src: yasb/config.yaml.j2
+        dest: "{{ windows_home }}/.config/yasb/config.yaml"
+        # YASB uses strings like "{%A %H:%M}" for clock labels.
+        block_start_string: "[%"
+        block_end_string: "%]"
+
+    - name: "{{ role_name | capitalize }} | Copy YASB assets"
       ansible.builtin.copy:
         src: "yasb/{{ item }}"
         dest: "{{ windows_home }}/.config/yasb/{{ item }}"
       loop:
-        - config.yaml
         - cpu.cmd
         - styles.css

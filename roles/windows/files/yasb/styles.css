@@ -21,6 +21,7 @@
 
 .yasb-bar {
     background-color: var(--bg);
+    border-radius: 8px;
     padding: 0 8px;
 }
 

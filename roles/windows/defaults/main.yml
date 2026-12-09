@@ -1,0 +1,4 @@
+---
+# Shared by GlazeWM's outer gaps and YASB's inset bar.
+windows_outer_gap_px: 7
+windows_outer_gap_top_px: 4

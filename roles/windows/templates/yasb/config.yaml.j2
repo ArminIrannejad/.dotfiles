@@ -21,11 +21,12 @@ bars:
     dimensions:
       width: "100%"
       height: 26
+    # Match the GlazeWM outer gap on the top and sides.
     padding:
-      top: 0
-      left: 0
+      top: {{ windows_outer_gap_top_px }}
+      left: {{ windows_outer_gap_px }}
       bottom: 0
-      right: 0
+      right: {{ windows_outer_gap_px }}
     widgets:
       left: ["glazewm_workspaces", "media"]
       center: ["clock"]

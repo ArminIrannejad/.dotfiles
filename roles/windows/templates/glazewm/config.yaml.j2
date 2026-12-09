@@ -28,10 +28,10 @@ gaps:
 
   # Gap between windows and the screen edge.
   outer_gap:
-    top: "4px"
-    right: "7px"
-    bottom: "7px"
-    left: "7px"
+    top: "{{ windows_outer_gap_top_px }}px"
+    right: "{{ windows_outer_gap_px }}px"
+    bottom: "{{ windows_outer_gap_px }}px"
+    left: "{{ windows_outer_gap_px }}px"
 
 window_effects:
   # Visual effects to apply to the focused window.
