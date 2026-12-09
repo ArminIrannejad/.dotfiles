@@ -11,7 +11,7 @@
 
 * {
     font-family: "JetBrainsMono NF";
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 400;
     color: var(--fg);
     margin: 0;
@@ -81,7 +81,7 @@
 .battery-widget .icon,
 .cpu-widget .icon,
 .memory-widget .icon {
-    font-size: 13px;
+    font-size: 14px;
     padding-right: 5px;
 }
 
