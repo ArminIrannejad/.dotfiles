@@ -123,8 +123,7 @@ widgets:
       show_network: false
       tooltip: true
 
-  # Right side, same clicks everywhere:
-  #   left = open the Windows page, right = toggle details.
+  # Right side: right-click toggles details.
   wifi:
     type: "yasb.wifi.WifiWidget"
     options:
@@ -138,12 +137,12 @@ widgets:
         on_middle: "do_nothing"
         on_right: "toggle_label"
 
-  # Middle-click mutes; scrolling changes the volume.
+  # Left-click opens the YASB audio menu, middle-click mutes.
   volume:
     type: "yasb.volume.VolumeWidget"
     options:
       label: "<span>{icon}</span>"
-      label_alt: "<span>{icon}</span>{volume[percent]}%"
+      label_alt: "<span>{icon}</span>{level}"
       # Muted uses a struck-through speaker, the rest are the YASB defaults.
       volume_icons:
         - "\U000F0581"
@@ -152,9 +151,15 @@ widgets:
         - "\uf027"
         - "\uf028"
       callbacks:
-        on_left: "exec explorer.exe ms-settings:sound"
+        on_left: "toggle_volume_menu"
         on_middle: "toggle_mute"
         on_right: "toggle_label"
+      audio_menu:
+        blur: false
+        round_corners: false
+        alignment: "right"
+        direction: "down"
+        offset_top: 4
 
   battery:
     type: "yasb.battery.BatteryWidget"

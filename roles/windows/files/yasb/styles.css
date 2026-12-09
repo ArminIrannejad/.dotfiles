@@ -179,6 +179,41 @@
     padding: 8px;
 }
 
+.audio-menu .device {
+    text-align: left;
+    padding: 5px 8px;
+    border-radius: 4px;
+}
+
+.audio-menu .device.selected,
+.audio-menu .device:hover {
+    background-color: #292e42;
+    color: var(--bright);
+}
+
+.audio-menu .volume-slider {
+    min-width: 220px;
+    min-height: 18px;
+}
+
+.audio-menu .volume-slider::groove:horizontal {
+    background-color: #292e42;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.audio-menu .volume-slider::sub-page:horizontal {
+    background-color: var(--accent);
+    border-radius: 2px;
+}
+
+.audio-menu .volume-slider::handle:horizontal {
+    background-color: var(--accent);
+    width: 12px;
+    margin: -4px 0;
+    border-radius: 6px;
+}
+
 .calendar .calendar-table::item {
     background-color: transparent;
     color: var(--fg);
