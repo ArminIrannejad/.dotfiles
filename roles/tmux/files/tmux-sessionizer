@@ -2,22 +2,36 @@
 
 switch_to() {
     if [[ -z $TMUX ]]; then
-        tmux attach-session -t $1
+        tmux attach-session -t "=$1"
     else
-        tmux switch-client -t $1
+        tmux switch-client -t "=$1"
     fi
 }
 
 has_session() {
-    tmux list-sessions | grep -q "^$1:"
+    tmux has-session -t "=$1" 2>/dev/null
+}
+
+session_for_path() {
+    local session dir
+    while IFS=$'\t' read -r session dir; do
+        if [[ $dir == "$1" ]]; then
+            printf '%s\n' "$session"
+            return
+        fi
+    done < <(tmux list-sessions -F $'#{session_name}\t#{session_path}' 2>/dev/null)
 }
 
 hydrate() {
-    if [ -f $2/.tmux-sessionizer ]; then
-        tmux send-keys -t $1 "source $2/.tmux-sessionizer" c-M
-    elif [ -f $HOME/.tmux-sessionizer ]; then
-        tmux send-keys -t $1 "source $HOME/.tmux-sessionizer" c-M
+    local init
+    if [[ -f $2/.tmux-sessionizer ]]; then
+        init=$2/.tmux-sessionizer
+    elif [[ -f $HOME/.tmux-sessionizer ]]; then
+        init=$HOME/.tmux-sessionizer
+    else
+        return
     fi
+    tmux send-keys -t "=$1:" "$(printf 'source %q' "$init")" c-M
 }
 
 die() {
@@ -32,6 +46,7 @@ die() {
 # Preview $1 (status, changes) or branch $2, with commits ahead of base $3 or recent ones.
 preview() {
     local dir=${1:-.} ref=${2:-HEAD} base=$3 behind ahead
+    [[ -n $4 ]] && base=  # Other projects don't use the current repo's base.
     local log=(log --color=always --format='%C(yellow)%h%C(reset) %s %C(dim)%cr%C(reset)')
     git -C "$dir" rev-parse 2>/dev/null || { ls -A "$dir"; return; }
 
@@ -58,50 +73,98 @@ preview() {
     git -C "$dir" "${log[@]}" -15 "$ref"
 }
 
-# Pick a branch of the repo at $1; worktrees live in ~/.worktrees/<repo>/<branch>, ctrl-x removes one.
+project_dirs() {
+    find "$HOME/.dotfiles" "$HOME"/personal/* "$HOME"/work/* -maxdepth 0 -type d 2>/dev/null
+}
+
+repo_root() {
+    local common
+    common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
+    dirname "$common"
+}
+
+# Global rows carry their owning repo as a third field and omit the main checkout.
+checked_out_rows() {
+    local main=$1 scope=$2 field path branch
+    while IFS= read -r -d '' field; do
+        case $field in
+            'worktree '*) path=${field#worktree }; branch= ;;
+            'branch refs/heads/'*) branch=${field#branch refs/heads/} ;;
+            detached)
+                branch='(detached)'
+                [[ $path == "$main" ]] || branch="(detached: ${path##*/})"
+                ;;
+            '')
+                [[ -n $branch && -d $path ]] || continue
+                if [[ $scope == global ]]; then
+                    [[ $path == "$main" ]] && continue
+                    printf '\033[32m%s/%s\033[0m\t%s\t%s\n' "${main##*/}" "$branch" "$path" "$main"
+                else
+                    printf '\033[32m%s\033[0m\t%s\n' "$branch" "$path"
+                fi
+                ;;
+        esac
+    done < <(git -C "$main" worktree list --porcelain -z)
+}
+
+other_worktrees() {
+    local dir main
+    local -A seen=()
+    [[ -z $1 ]] || seen["$1"]=1
+    while IFS= read -r dir; do
+        main=$(repo_root "$dir") || continue
+        [[ ${seen[$main]+yes} ]] && continue
+        seen["$main"]=1
+        checked_out_rows "$main" global
+    done < <(
+        project_dirs
+        tmux list-sessions -F '#{session_path}' 2>/dev/null
+        # Include managed worktrees of repos outside the project roots. Don't scan their contents.
+        find "$HOME/.worktrees" -type d -exec test -f '{}/.git' \; -prune -print 2>/dev/null
+    )
+}
+
+# Pick a current-repo branch or an existing worktree from another project.
 worktree() {
-    local common main repo base out query key line branch path err
-    common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) ||
-        die "Not a git repo: $1"
-    main=$(dirname "$common")
-    repo=$(basename "$main")
+    local main repo base out query key line branch path owner session err
+    local title='Worktrees' header='repo/branch: checked-out worktree'
+    if main=$(repo_root "$1"); then
+        repo=${main##*/}
+        cd "$main" || die "Cannot cd to $main"
+        base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD ||
+            git for-each-ref --count=1 --format='%(refname:short)' refs/heads/main refs/heads/master)
+        title=$repo
+        header='repo/branch: other project | ctrl-x: remove local worktree'
+    fi
 
-    cd "$main" || die "Cannot cd to $main"
-    base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD ||
-        git for-each-ref --count=1 --format='%(refname:short)' refs/heads/main refs/heads/master)
-
-    # Worktrees (green) first, then branches by last commit, remote only ones dimmed.
     mapfile -t out < <(
         {
-            # Main repo stays listed when detached, e.g. mid rebase.
-            git -C "$main" worktree list --porcelain | awk '
-                /^worktree /          { p = substr($0, 10); n++ }
-                /^branch /            { sub("refs/heads/", "", $2); printf "\033[32m%s\033[0m\t%s\n", $2, p }
-                /^detached/ && n == 1 { printf "\033[32m(detached)\033[0m\t%s\n", p }'
-            git -C "$main" for-each-ref --sort=-committerdate --format='%(refname:lstrip=2)' refs/heads
-            git -C "$main" for-each-ref --sort=-committerdate --format='%(refname:lstrip=3)' refs/remotes |
-                grep -vx HEAD | awk '{ printf "\033[2m%s\033[0m\n", $0 }'
-        } | awk -F'\t' '{ k = $1; gsub(/\033\[[0-9;]*m/, "", k) } !seen[k]++' |
-            fzf --ansi --delimiter='\t' --with-nth=1 --print-query --expect=ctrl-x \
-                --border-label=" $repo " --header="ctrl-x: remove worktree" --preview="'$0' -p {2} {1} '$base'"
+            if [[ -n $main ]]; then
+                {
+                    checked_out_rows "$main"
+                    git for-each-ref --sort=-committerdate --format='%(refname:lstrip=2)' refs/heads
+                    git for-each-ref --sort=-committerdate --format='%(refname:lstrip=3)' refs/remotes |
+                        grep -vx HEAD | awk '{ printf "\033[2m%s\033[0m\n", $0 }'
+                } | awk -F'\t' '{ k = $1; gsub(/\033\[[0-9;]*m/, "", k) } !seen[k]++'
+            fi
+            other_worktrees "$main"
+        } | fzf --ansi --delimiter='\t' --with-nth=1 --print-query --expect=ctrl-x \
+            --border-label=" $title " --header="$header" --preview="'$0' -p {2} {1} '$base' {3}"
     )
 
     query=${out[0]} key=${out[1]} line=${out[2]}
-    branch=${line%%$'\t'*}
-    path=
-    [[ $line == *$'\t'* ]] && path=${line#*$'\t'}
+    IFS=$'\t' read -r branch path owner <<< "$line"
 
     if [[ -z $line ]]; then
-        [[ -z $query ]] && exit 0
+        [[ -n $main && -n $query ]] || exit 0
         branch=$query
     fi
 
-    name=${repo}_${branch}
-
     if [[ $key == ctrl-x ]]; then
-        [[ -n $path && $path != "$main" ]] || die "Not a removable worktree: $branch"
+        [[ -z $owner && -n $path && $path != "$main" ]] || die "Not a removable local worktree: $branch"
+        session=$(session_for_path "$path")
         err=$(git -C "$main" worktree remove --force "$path" 2>&1) || die "$err"
-        tmux kill-session -t "=$(echo "$name" | sed 's/^\.//' | tr ./: _)" 2>/dev/null
+        [[ -z $session ]] || tmux kill-session -t "=$session"
         exit 0
     fi
 
@@ -110,7 +173,19 @@ worktree() {
         return
     fi
 
-    if [[ -z $path ]]; then
+    if [[ -n $owner ]]; then
+        name=${owner##*/}_${branch#*/}
+    else
+        name=${repo}_${branch}
+    fi
+
+    if [[ -n $path ]]; then
+        session=$(session_for_path "$path")
+        if [[ -n $session ]]; then
+            switch_to "$session"
+            exit
+        fi
+    else
         path=$HOME/.worktrees/${repo#.}/$branch
         if [[ -n $line ]]; then
             err=$(git -C "$main" worktree add "$path" "$branch" 2>&1) || die "$err"
@@ -133,7 +208,7 @@ elif [[ $# -eq 1 ]]; then
 else
     # Dirs with a running session in green.
     open=$(tmux list-sessions -F '#{session_path}' 2>/dev/null)
-    selected=$(find ~/.dotfiles ~/personal/* ~/work/* -maxdepth 0 -type d |
+    selected=$(project_dirs |
         awk -v open="$open" 'BEGIN { split(open, o, "\n"); for (i in o) s[o[i]] }
             $0 in s { sub(/[^\/]*$/, "\033[32m&\033[0m") } 1' |
         fzf --ansi --delimiter=/ --with-nth=-1 \
@@ -146,23 +221,23 @@ fi
 
 selected_name=$(echo "${name:-$(basename "$selected")}" | sed 's/^\.//' | tr ./: _)
 
-# .foo and foo strip to the same name; keep the dot for whichever loses the race.
-if has_session "$selected_name" &&
-   [[ $(tmux display-message -p -t "$selected_name" '#{session_path}') != "$selected" ]]; then
+# Different paths can produce the same session name.
+while has_session "$selected_name" &&
+      [[ $(tmux display-message -p -t "=$selected_name:" '#{session_path}') != "$selected" ]]; do
     selected_name="_$selected_name"
-fi
+done
 
 tmux_running=$(pgrep tmux)
 
 if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-    tmux new-session -s $selected_name -c $selected
-    hydrate $selected_name $selected
+    tmux new-session -s "$selected_name" -c "$selected"
+    hydrate "$selected_name" "$selected"
     exit 0
 fi
 
-if ! has_session $selected_name; then
-    tmux new-session -ds $selected_name -c $selected
-    hydrate $selected_name $selected
+if ! has_session "$selected_name"; then
+    tmux new-session -ds "$selected_name" -c "$selected"
+    hydrate "$selected_name" "$selected"
 fi
 
-switch_to $selected_name
+switch_to "$selected_name"
