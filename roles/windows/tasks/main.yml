@@ -87,6 +87,7 @@
         src: "yasb/{{ item }}"
         dest: "{{ windows_home }}/.config/yasb/{{ item }}"
       loop:
+        - calendar.ps1
         - cpu.cmd
         - styles.css
         - toggle.ps1

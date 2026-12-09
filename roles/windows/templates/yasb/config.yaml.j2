@@ -98,13 +98,16 @@ widgets:
       tooltip: false
       callbacks:
         on_left: "toggle_label"
-        on_middle: "do_nothing"
-        on_right: "toggle_calendar"
+        on_middle: "toggle_calendar"
+        on_right: >-
+          exec powershell.exe -STA -NoProfile -NonInteractive -ExecutionPolicy Bypass
+          -File "{{ windows_home_native }}\.config\yasb\calendar.ps1"
       calendar:
         blur: false
         round_corners: false
         alignment: "center"
         direction: "down"
+        show_week_numbers: true
 
   # App tray icons, collapsed behind the arrow. Alt+click an icon to pin it so
   # it always shows. Win+T (hide-taskbar.ahk) still shows the real taskbar.
