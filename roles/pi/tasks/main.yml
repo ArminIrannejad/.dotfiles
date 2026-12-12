@@ -47,6 +47,7 @@
   when:
     - pi_node_check.rc == 0
     - pi_path.rc | default(1) == 0
+    - not pi_path.stdout.startswith('/usr/')
 
 - name: "Pi | Link instruction files"
   ansible.builtin.file:
@@ -69,13 +70,21 @@
   register: pi_settings_file
   when: pi_settings_stat.stat.exists
 
+- name: "Pi | Check for Omarchy"
+  ansible.builtin.stat:
+    path: /usr/share/omarchy
+  register: pi_omarchy
+
 - name: "Pi | Merge managed settings"
   ansible.builtin.set_fact:
     pi_merged_settings: >-
       {{
         ((pi_settings_file.content | b64decode | from_json)
           if pi_settings_stat.stat.exists else {})
-        | combine(lookup('ansible.builtin.file', role_path ~ '/files/settings.json') | from_json,
+        | combine(lookup('ansible.builtin.file', role_path ~ '/files/settings.json') | from_json
+                  | dict2items
+                  | rejectattr('key', 'in', ['theme'] if pi_omarchy.stat.exists else [])
+                  | items2dict,
                   recursive=true)
       }}
 
