@@ -15,34 +15,31 @@
     mode: "0755"
   loop:
     - "{{ config_dir }}/hypr"
+    - "{{ config_dir }}/foot"
     - "{{ config_dir }}/omarchy/plugins/{{ omarchy_workspaces_plugin }}"
 
-- name: "{{ role_name | capitalize }} | Restore Hyprland configs an Omarchy refresh overwrote"
+- name: "{{ role_name | capitalize }} | Restore configs an Omarchy refresh overwrote"
   ansible.builtin.shell:
     cmd: |
-      repo_file="{{ role_path }}/files/hypr/{{ item }}"
-      default_file="/usr/share/omarchy/config/hypr/{{ item }}"
+      repo_file="{{ role_path }}/files/{{ item }}"
+      default_file="/usr/share/omarchy/config/{{ item }}"
       [ -f "$default_file" ] || exit 0
       cmp -s "$repo_file" "$default_file" || exit 0
-      git -C "{{ role_path }}" show "HEAD:./files/hypr/{{ item }}" | cmp -s - "$default_file" && exit 0
-      git -C "{{ role_path }}" checkout HEAD -- "files/hypr/{{ item }}"
+      git -C "{{ role_path }}" show "HEAD:./files/{{ item }}" | cmp -s - "$default_file" && exit 0
+      git -C "{{ role_path }}" checkout HEAD -- "files/{{ item }}"
       echo restored
-  loop:
-    - bindings.lua
-    - input.lua
+  loop: "{{ omarchy_configs }}"
   register: omarchy_restore
   changed_when: "'restored' in omarchy_restore.stdout"
   notify: Reload Hyprland
 
-- name: "{{ role_name | capitalize }} | Link Hyprland configs"
+- name: "{{ role_name | capitalize }} | Link configs"
   ansible.builtin.file:
-    src: "{{ role_path }}/files/hypr/{{ item }}"
-    dest: "{{ config_dir }}/hypr/{{ item }}"
+    src: "{{ role_path }}/files/{{ item }}"
+    dest: "{{ config_dir }}/{{ item }}"
     state: link
     force: true
-  loop:
-    - bindings.lua
-    - input.lua
+  loop: "{{ omarchy_configs }}"
   notify: Reload Hyprland
 
 - name: "{{ role_name | capitalize }} | Link workspaces bar widget"
