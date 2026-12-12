@@ -43,6 +43,7 @@ default_roles:
   - python_dev
   - wget
   - windows # wsl only
+  - omarchy # arch + omarchy only
   - zoxide
   - zsh
 

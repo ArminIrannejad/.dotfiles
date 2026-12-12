@@ -1,0 +1,65 @@
+---
+# Omarchy (Arch + Hyprland) desktop tweaks:
+#   - Alt and Super swapped (input.lua), so Alt is the main modifier
+#   - GlazeWM-style bindings: + [ { ( & = ) } ] * switch workspaces 1-10,
+#     Alt+1..0 moves a window, Alt+E/B/Y open files/browser/YouTube (bindings.lua)
+#   - Workspaces bar widget that shows the active number glowing, not a block
+#
+# Files are copied, not linked: `omarchy refresh` and migrations write with
+# `cp -f`/`sed -i`, which would overwrite the repo through a symlink. Copies
+# mean an update can only reset the live files, and rerunning this role puts
+# these versions back. Edit the files here, then run `dotfiles -t omarchy`.
+- name: "{{ role_name | capitalize }} | Check for Omarchy"
+  ansible.builtin.stat:
+    path: /usr/share/omarchy
+  register: omarchy_install
+
+- name: "{{ role_name | capitalize }} | Skip when Omarchy is not installed"
+  ansible.builtin.meta: end_role
+  when: ansible_facts['distribution'] != 'Archlinux' or not omarchy_install.stat.exists
+
+- name: "{{ role_name | capitalize }} | Ensure config directories exist"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ config_dir }}/hypr"
+    - "{{ config_dir }}/omarchy/plugins/{{ omarchy_workspaces_plugin }}"
+
+- name: "{{ role_name | capitalize }} | Install Hyprland configs"
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/hypr/{{ item }}"
+    dest: "{{ config_dir }}/hypr/{{ item }}"
+    mode: "0644"
+    follow: false
+    force: true
+  loop:
+    - bindings.lua
+    - input.lua
+  notify: Reload Hyprland
+
+- name: "{{ role_name | capitalize }} | Install workspaces bar widget"
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/plugins/{{ omarchy_workspaces_plugin }}/{{ item }}"
+    dest: "{{ config_dir }}/omarchy/plugins/{{ omarchy_workspaces_plugin }}/{{ item }}"
+    mode: "0644"
+    follow: false
+    force: true
+  loop:
+    - manifest.json
+    - Workspaces.qml
+  notify: Restart Omarchy shell
+
+- name: "{{ role_name | capitalize }} | Check for shell config"
+  ansible.builtin.stat:
+    path: "{{ config_dir }}/omarchy/shell.json"
+  register: omarchy_shell_json
+
+- name: "{{ role_name | capitalize }} | Use custom workspaces widget on the bar"
+  ansible.builtin.replace:
+    path: "{{ config_dir }}/omarchy/shell.json"
+    regexp: '"id":\s*"omarchy\.workspaces"'
+    replace: '"id": "{{ omarchy_workspaces_plugin }}"'
+  when: omarchy_shell_json.stat.exists
+  notify: Restart Omarchy shell

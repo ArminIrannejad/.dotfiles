@@ -1,0 +1,12 @@
+---
+- name: Reload Hyprland
+  ansible.builtin.command:
+    cmd: hyprctl reload
+  when: ansible_facts['env']['HYPRLAND_INSTANCE_SIGNATURE'] is defined
+  failed_when: false
+
+- name: Restart Omarchy shell
+  ansible.builtin.command:
+    cmd: omarchy restart shell
+  when: ansible_facts['env']['WAYLAND_DISPLAY'] is defined
+  failed_when: false
