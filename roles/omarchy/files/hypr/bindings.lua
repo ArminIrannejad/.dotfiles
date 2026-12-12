@@ -32,7 +32,7 @@
 -- Base layer: + [ { ( & = ) } ] *  -> workspaces 1..10.
 -- Keycodes: 1-0 = code:10-19, = = code:21, [ = code:34, ] = code:35.
 -- ---------------------------------------------------------------------------
-local glaze_workspaces = {
+local workspace_keys = {
   { "SUPER + SHIFT + code:21", 1 },  -- +
   { "SUPER + code:34", 2 },          -- [
   { "SUPER + SHIFT + code:34", 3 },  -- {
@@ -44,7 +44,7 @@ local glaze_workspaces = {
   { "SUPER + code:35", 9 },          -- ]
   { "SUPER + SHIFT + code:17", 10 }, -- *
 }
-for _, w in ipairs(glaze_workspaces) do
+for _, w in ipairs(workspace_keys) do
   o.rebind(w[1], "Switch to workspace " .. w[2], o.workspaces.focus(w[2]))
 end
 
@@ -57,3 +57,17 @@ end
 o.rebind("SUPER + E", "File manager", { omarchy = "files" })
 o.rebind("SUPER + B", "Browser", { omarchy = "browser" })
 o.rebind("SUPER + Y", "YouTube", { webapp = "https://youtube.com/" })
+
+-- GlazeWM-style focus and move: Alt+hjkl moves focus, Alt+Shift+hjkl moves
+-- the window. Replaces Super+J (toggle split), Super+K (keybindings) and
+-- Super+L (cycle layout).
+local move_directions = {
+  { "H", "l", "left" },
+  { "J", "d", "down" },
+  { "K", "u", "up" },
+  { "L", "r", "right" },
+}
+for _, d in ipairs(move_directions) do
+  o.rebind("SUPER + " .. d[1], "Focus on " .. d[3] .. " window", hl.dsp.focus({ direction = d[2] }))
+  o.rebind("SUPER + SHIFT + " .. d[1], "Move window " .. d[3], hl.dsp.window.move({ direction = d[3] }))
+end
