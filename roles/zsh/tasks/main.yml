@@ -31,6 +31,11 @@
     - zsh_binary.rc == 0
     - can_install_packages | default(false)
 
+- name: "Zsh | Check for Omarchy"
+  ansible.builtin.stat:
+    path: /usr/share/omarchy
+  register: zsh_omarchy
+
 - name: "Zsh | Set default shell"
   ansible.builtin.command:
     cmd: "chsh -s {{ zsh_binary.stdout }} {{ host_user }}"
@@ -40,6 +45,7 @@
   failed_when: false
   when:
     - zsh_default_shell | default(true)
+    - not zsh_omarchy.stat.exists
     - zsh_binary.rc == 0
     - ansible_facts['user_shell'] != zsh_binary.stdout
 
