@@ -272,9 +272,7 @@ BarWidget {
         Layout.topMargin: firstGuest && root.vertical ? Style.space(6) : 0
 
         bar: root.bar
-        // Always show the number; the shown workspace is marked by color instead of the layout glyph.
         text: slot === root.slots ? "0" : String(slot)
-        // The shown workspace hides the plain label and draws its own glowing number below.
         labelVisible: !shown
         opacity: occupied || shown ? 1 : 0.5
         horizontalMargin: 6
@@ -287,7 +285,6 @@ BarWidget {
         }
         onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
 
-        // Glowing number for the shown workspace: only the digit glows, no block.
         Text {
           visible: button.shown
           anchors.centerIn: parent

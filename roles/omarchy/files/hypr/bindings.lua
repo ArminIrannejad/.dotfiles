@@ -27,40 +27,30 @@
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
 
--- ---------------------------------------------------------------------------
--- GlazeWM-style layout (Alt is swapped to Super in input.lua).
--- Base layer: + [ { ( & = ) } ] *  -> workspaces 1..10.
--- Keycodes: 1-0 = code:10-19, = = code:21, [ = code:34, ] = code:35.
--- ---------------------------------------------------------------------------
 local workspace_keys = {
-  { "SUPER + SHIFT + code:21", 1 },  -- +
-  { "SUPER + code:34", 2 },          -- [
-  { "SUPER + SHIFT + code:34", 3 },  -- {
-  { "SUPER + SHIFT + code:18", 4 },  -- (
-  { "SUPER + SHIFT + code:16", 5 },  -- &
-  { "SUPER + code:21", 6 },          -- =
-  { "SUPER + SHIFT + code:19", 7 },  -- )
-  { "SUPER + SHIFT + code:35", 8 },  -- }
-  { "SUPER + code:35", 9 },          -- ]
-  { "SUPER + SHIFT + code:17", 10 }, -- *
+  { "SUPER + SHIFT + code:21", 1 },
+  { "SUPER + code:34", 2 },
+  { "SUPER + SHIFT + code:34", 3 },
+  { "SUPER + SHIFT + code:18", 4 },
+  { "SUPER + SHIFT + code:16", 5 },
+  { "SUPER + code:21", 6 },
+  { "SUPER + SHIFT + code:19", 7 },
+  { "SUPER + SHIFT + code:35", 8 },
+  { "SUPER + code:35", 9 },
+  { "SUPER + SHIFT + code:17", 10 },
 }
 for _, w in ipairs(workspace_keys) do
   o.rebind(w[1], "Switch to workspace " .. w[2], o.workspaces.focus(w[2]))
 end
 
--- Super + 1..0 moves the window to that workspace and follows it.
 for workspace = 1, 10 do
   o.rebind("SUPER + code:" .. tostring(workspace + 9), "Move window to workspace " .. workspace, o.workspaces.move_window(workspace))
 end
 
--- Launchers
 o.rebind("SUPER + E", "File manager", { omarchy = "files" })
 o.rebind("SUPER + B", "Browser", { omarchy = "browser" })
 o.rebind("SUPER + Y", "YouTube", { webapp = "https://youtube.com/" })
 
--- GlazeWM-style focus and move: Alt+hjkl moves focus, Alt+Shift+hjkl moves
--- the window. Replaces Super+J (toggle split), Super+K (keybindings) and
--- Super+L (cycle layout).
 local move_directions = {
   { "H", "l", "left" },
   { "J", "d", "down" },

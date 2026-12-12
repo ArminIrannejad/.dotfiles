@@ -70,8 +70,6 @@
 -- hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ direction = "l" })) end })
 -- hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ direction = "r" })) end })
 
--- Swap Alt and Super: Alt now acts as the main modifier for all bindings,
--- and the Super key acts as Alt.
 hl.config({
   input = {
     kb_options = "omarchy:shift_caps_compose,altwin:swap_alt_win",
