@@ -5,10 +5,12 @@
 #     Alt+1..0 moves a window, Alt+E/B/Y open files/browser/YouTube (bindings.lua)
 #   - Workspaces bar widget that shows the active number glowing, not a block
 #
-# Files are copied, not linked: `omarchy refresh` and migrations write with
-# `cp -f`/`sed -i`, which would overwrite the repo through a symlink. Copies
-# mean an update can only reset the live files, and rerunning this role puts
-# these versions back. Edit the files here, then run `dotfiles -t omarchy`.
+# Files are symlinked into this repo, so live edits show up in `git status`.
+# `omarchy refresh` (which updates can run) copies the stock file with
+# `cp -f`, which writes through the link into the repo. The role spots that,
+# a repo file identical to Omarchy's shipped default, and restores the
+# committed version from git before relinking. Migrations that use `sed -i`
+# replace the link with a plain file instead; relinking fixes that.
 - name: "{{ role_name | capitalize }} | Check for Omarchy"
   ansible.builtin.stat:
     path: /usr/share/omarchy
@@ -27,24 +29,40 @@
     - "{{ config_dir }}/hypr"
     - "{{ config_dir }}/omarchy/plugins/{{ omarchy_workspaces_plugin }}"
 
-- name: "{{ role_name | capitalize }} | Install Hyprland configs"
-  ansible.builtin.copy:
+- name: "{{ role_name | capitalize }} | Restore Hyprland configs an Omarchy refresh overwrote"
+  ansible.builtin.shell:
+    cmd: |
+      repo_file="{{ role_path }}/files/hypr/{{ item }}"
+      default_file="/usr/share/omarchy/config/hypr/{{ item }}"
+      [ -f "$default_file" ] || exit 0
+      cmp -s "$repo_file" "$default_file" || exit 0
+      # Only restore when the committed version is actually ours.
+      git -C "{{ role_path }}" show "HEAD:./files/hypr/{{ item }}" | cmp -s - "$default_file" && exit 0
+      git -C "{{ role_path }}" checkout HEAD -- "files/hypr/{{ item }}"
+      echo restored
+  loop:
+    - bindings.lua
+    - input.lua
+  register: omarchy_restore
+  changed_when: "'restored' in omarchy_restore.stdout"
+  notify: Reload Hyprland
+
+- name: "{{ role_name | capitalize }} | Link Hyprland configs"
+  ansible.builtin.file:
     src: "{{ role_path }}/files/hypr/{{ item }}"
     dest: "{{ config_dir }}/hypr/{{ item }}"
-    mode: "0644"
-    follow: false
+    state: link
     force: true
   loop:
     - bindings.lua
     - input.lua
   notify: Reload Hyprland
 
-- name: "{{ role_name | capitalize }} | Install workspaces bar widget"
-  ansible.builtin.copy:
+- name: "{{ role_name | capitalize }} | Link workspaces bar widget"
+  ansible.builtin.file:
     src: "{{ role_path }}/files/plugins/{{ omarchy_workspaces_plugin }}/{{ item }}"
     dest: "{{ config_dir }}/omarchy/plugins/{{ omarchy_workspaces_plugin }}/{{ item }}"
-    mode: "0644"
-    follow: false
+    state: link
     force: true
   loop:
     - manifest.json
