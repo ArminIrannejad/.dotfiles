@@ -93,8 +93,8 @@
     pi_merged_settings: >-
       {{
         pi_merged_settings
-        | combine({'extensions': pi_merged_settings.extensions | default([])
-                                 | union(pi_omarchy_excluded_extensions)})
+        | combine({'extensions': pi_omarchy_excluded_extensions
+                                 | union(pi_merged_settings.extensions | default([]))})
       }}
   when: pi_omarchy.stat.exists
 
