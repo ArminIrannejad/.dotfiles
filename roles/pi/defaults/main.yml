@@ -1,3 +1,5 @@
 ---
 # pinned: npx @latest drifts off the chromium revision installed below
 pi_playwright_mcp_package: "@playwright/mcp@0.0.86"
+pi_omarchy_excluded_extensions:
+  - "-extensions/omarchy/extensions/web-search.ts"
