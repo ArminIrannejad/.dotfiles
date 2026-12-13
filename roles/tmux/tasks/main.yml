@@ -21,6 +21,13 @@
     state: link
     force: true
 
+# tmux also loads ~/.config/tmux/tmux.conf after ~/.tmux.conf, so Omarchy's
+# default would override this config.
+- name: "Tmux | Remove Omarchy tmux config"
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.config/tmux/tmux.conf"
+    state: absent
+
 - name: "Tmux | Link tmux-sessionizer"
   ansible.builtin.file:
     src: "{{ role_path }}/files/tmux-sessionizer"
