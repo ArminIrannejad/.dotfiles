@@ -64,3 +64,23 @@ end
 
 -- SUPER + K (Omarchy keybindings menu) is taken by focus-up above.
 o.bind("SUPER + CTRL + SLASH", "Keybindings", { menu = "learn.keybindings" })
+
+-- Resize mode: SUPER + R, then hjkl (SHIFT for small steps). Escape, Return or
+-- SUPER + R leave it. Omarchy's own resize keys sit on code:20/21, which the
+-- workspace keys above take over.
+o.bind("SUPER + R", "Resize mode", hl.dsp.submap("resize"))
+hl.define_submap("resize", function()
+  local steps = {
+    { "H", -50, 0 },
+    { "L", 50, 0 },
+    { "K", 0, -50 },
+    { "J", 0, 50 },
+  }
+  for _, s in ipairs(steps) do
+    hl.bind(s[1], hl.dsp.window.resize({ x = s[2], y = s[3], relative = true }), { repeating = true })
+    hl.bind("SHIFT + " .. s[1], hl.dsp.window.resize({ x = s[2] / 5, y = s[3] / 5, relative = true }), { repeating = true })
+  end
+  hl.bind("Escape", hl.dsp.submap("reset"))
+  hl.bind("Return", hl.dsp.submap("reset"))
+  hl.bind("SUPER + R", hl.dsp.submap("reset"))
+end)
