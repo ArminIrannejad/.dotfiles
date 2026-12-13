@@ -61,3 +61,6 @@ for _, d in ipairs(move_directions) do
   o.rebind("SUPER + " .. d[1], "Focus on " .. d[3] .. " window", hl.dsp.focus({ direction = d[2] }))
   o.rebind("SUPER + SHIFT + " .. d[1], "Move window " .. d[3], hl.dsp.window.move({ direction = d[3] }))
 end
+
+-- SUPER + K (Omarchy keybindings menu) is taken by focus-up above.
+o.bind("SUPER + CTRL + SLASH", "Keybindings", { menu = "learn.keybindings" })
