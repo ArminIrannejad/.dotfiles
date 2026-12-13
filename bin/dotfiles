@@ -103,8 +103,8 @@ cleanup() {
     kill $SPINNER_PID 2>/dev/null || true
     wait $SPINNER_PID 2>/dev/null || true
   fi
-  if [[ $SUDO_KEEPALIVE_PID != "" ]]; then
-    kill $SUDO_KEEPALIVE_PID 2>/dev/null || true
+  if [[ $BECOME_VARS_FILE != "" ]]; then
+    rm -f "$BECOME_VARS_FILE"
   fi
   # Show cursor
   tput cnorm 2>/dev/null || true
@@ -697,18 +697,24 @@ fi
 update_ansible_galaxy "$dotfiles_os"
 _task_done
 
-if [[ $EUID -ne 0 && -t 0 ]] && command -v sudo >/dev/null 2>&1 && ! sudo -n true 2>/dev/null; then
-  if sudo -v; then
-    while true; do
-      sudo -n true 2>/dev/null
-      sleep 50
-      kill -0 "$$" 2>/dev/null || exit
-    done &
-    SUDO_KEEPALIVE_PID=$!
+BECOME_ARGS=()
+if [[ $EUID -ne 0 && -t 0 ]] && command -v sudo >/dev/null 2>&1 && sudo -k && ! sudo -n true 2>/dev/null; then
+  read -rsp "[sudo] password for $USER: " become_password
+  echo
+  if printf '%s\n' "$become_password" | sudo -S -p '' -v 2>/dev/null; then
+    BECOME_VARS_FILE=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/dotfiles-become.XXXXXX")
+    chmod 600 "$BECOME_VARS_FILE"
+    become_password=${become_password//\\/\\\\}
+    become_password=${become_password//\"/\\\"}
+    printf '{"ansible_become_password": "%s"}\n' "$become_password" > "$BECOME_VARS_FILE"
+    BECOME_ARGS=(-e "@$BECOME_VARS_FILE")
+  else
+    echo "Wrong sudo password, continuing without package installs"
   fi
+  unset become_password
 fi
 
-ansible-playbook "$DOTFILES_DIR/main.yml" "${REMAINING_ARGS[@]}"
+ansible-playbook "$DOTFILES_DIR/main.yml" "${BECOME_ARGS[@]}" "${REMAINING_ARGS[@]}"
 
 popd 2>&1 > /dev/null
 
