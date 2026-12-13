@@ -1,0 +1,58 @@
+---
+- name: "{{ role_name | capitalize }} | Ensure config directories exist"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ config_dir }}/hypr"
+    - "{{ config_dir }}/foot"
+    - "{{ config_dir }}/omarchy/plugins/{{ omarchy_workspaces_plugin }}"
+
+- name: "{{ role_name | capitalize }} | Restore configs an Omarchy refresh overwrote"
+  ansible.builtin.shell:
+    cmd: |
+      repo_file="{{ role_path }}/files/{{ item }}"
+      default_file="/usr/share/omarchy/config/{{ item }}"
+      [ -f "$default_file" ] || exit 0
+      cmp -s "$repo_file" "$default_file" || exit 0
+      git -C "{{ role_path }}" show "HEAD:./files/{{ item }}" | cmp -s - "$default_file" && exit 0
+      git -C "{{ role_path }}" checkout HEAD -- "files/{{ item }}"
+      echo restored
+  loop: "{{ omarchy_configs }}"
+  register: omarchy_restore
+  changed_when: "'restored' in omarchy_restore.stdout"
+  notify: Reload Hyprland
+
+- name: "{{ role_name | capitalize }} | Link configs"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item }}"
+    dest: "{{ config_dir }}/{{ item }}"
+    state: link
+    force: true
+  loop: "{{ omarchy_configs }}"
+  notify: Reload Hyprland
+
+- name: "{{ role_name | capitalize }} | Link workspaces bar widget"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/plugins/{{ omarchy_workspaces_plugin }}/{{ item }}"
+    dest: "{{ config_dir }}/omarchy/plugins/{{ omarchy_workspaces_plugin }}/{{ item }}"
+    state: link
+    force: true
+  loop:
+    - manifest.json
+    - Workspaces.qml
+  notify: Restart Omarchy shell
+
+- name: "{{ role_name | capitalize }} | Check for shell config"
+  ansible.builtin.stat:
+    path: "{{ config_dir }}/omarchy/shell.json"
+  register: omarchy_shell_json
+
+- name: "{{ role_name | capitalize }} | Use custom workspaces widget on the bar"
+  ansible.builtin.replace:
+    path: "{{ config_dir }}/omarchy/shell.json"
+    regexp: '"id":\s*"omarchy\.workspaces"'
+    replace: '"id": "{{ omarchy_workspaces_plugin }}"'
+  when: omarchy_shell_json.stat.exists
+  notify: Restart Omarchy shell
