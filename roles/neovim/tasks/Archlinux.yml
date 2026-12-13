@@ -17,12 +17,21 @@
 
 # The distro package trails upstream stable, and /usr/bin/nvim would shadow the
 # tarball install for anything that does not honour /usr/local/bin first.
+- name: "Neovim | {{ ansible_facts['distribution'] }} | Check if other packages need distro Neovim"
+  ansible.builtin.command: pacman -Qtq neovim
+  register: neovim_distro_unneeded
+  check_mode: false
+  changed_when: false
+  failed_when: false
+
 - name: "Neovim | {{ ansible_facts['distribution'] }} | Remove distro Neovim package"
   community.general.pacman:
     name: neovim
     state: absent
   become: true
-  when: can_install_packages | default(false)
+  when:
+    - can_install_packages | default(false)
+    - neovim_distro_unneeded.rc == 0
 
 - name: "Neovim | {{ ansible_facts['distribution'] }} | Check duplicate Cargo tree-sitter"
   ansible.builtin.stat:
