@@ -1,4 +1,7 @@
 # zmodload zsh/zprof
+# foot launches zsh via /bin/sh and exports SHELL=/bin/sh; fix it so nvim
+# :terminal (tarminal) and other $SHELL users get zsh + starship.
+(( $+commands[zsh] )) && export SHELL=$commands[zsh]
 export PATH="$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH"
 HISTFILE="$XDG_STATE_HOME/zsh/history"
 HISTSIZE=100000
