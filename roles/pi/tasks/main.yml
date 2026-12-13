@@ -47,7 +47,7 @@
   when:
     - pi_node_check.rc == 0
     - pi_path.rc | default(1) == 0
-    - not pi_path.stdout.startswith('/usr/')
+    - not pi_path.stdout.startswith('/usr/bin/')
 
 - name: "Pi | Link instruction files"
   ansible.builtin.file:
