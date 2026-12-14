@@ -20,8 +20,8 @@
     "-builtin:mcp"
   ],
   "defaultProjectTrust": "always",
-  "defaultProvider": "openai",
-  "defaultModel": "gpt-6.2-sol",
+  "defaultProvider": "claude-bridge",
+  "defaultModel": "claude-opus-5-5",
   "packages": [
     "npm:pi-web-access",
     "npm:pi-mcp-adapter",
