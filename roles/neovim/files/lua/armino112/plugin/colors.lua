@@ -194,7 +194,22 @@ vim.api.nvim_create_autocmd("ColorScheme", {
   end,
 })
 
+vim.api.nvim_create_autocmd("ColorSchemePre", {
+  group = vim.api.nvim_create_augroup("colorscheme_packadd", { clear = true }),
+  callback = function(args)
+    if #vim.api.nvim_get_runtime_file("colors/" .. args.match .. ".*", false) > 0 then
+      return
+    end
+    local file = vim.fn.globpath(vim.o.packpath, "pack/*/opt/*/colors/" .. args.match .. ".*", false, true)[1]
+    if file then
+      vim.cmd.packadd(vim.fn.fnamemodify(file, ":h:h:t"))
+    end
+  end,
+})
+
 vim.cmd.colorscheme("ayu-dark")
+
+require("armino112.omarchy").watch()
 
 vim.keymap.set("n", "<leader>tt", function()
   transparent = not transparent
