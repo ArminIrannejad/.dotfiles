@@ -1,4 +1,4 @@
-# Global agent instructions (pi)
+# Global agent instructions
 
 - Git: never add Co-authored-by lines for non-human authors.
 - Git: keep commits scoped to logical change hunks; do not mix unrelated changes.

@@ -49,15 +49,17 @@
     - pi_path.rc | default(1) == 0
     - not pi_path.stdout.startswith('/usr/bin/')
 
-- name: "Pi | Link instruction files"
+- name: "Pi | Link system prompt addendum"
   ansible.builtin.file:
-    src: "{{ role_path }}/files/{{ item }}"
-    dest: "{{ ansible_facts['user_dir'] }}/.pi/agent/{{ item }}"
+    src: "{{ role_path }}/files/APPEND_SYSTEM.md"
+    dest: "{{ ansible_facts['user_dir'] }}/.pi/agent/APPEND_SYSTEM.md"
     state: link
     force: true
-  loop:
-    - AGENTS.md
-    - APPEND_SYSTEM.md
+
+# AGENTS.md comes from the agents role, shared with every harness.
+- name: "Pi | Link global instructions"
+  ansible.builtin.include_role:
+    name: agents
 
 - name: "Pi | Check settings"
   ansible.builtin.stat:

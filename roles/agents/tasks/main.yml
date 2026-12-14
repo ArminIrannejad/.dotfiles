@@ -1,0 +1,75 @@
+---
+# One AGENTS.md for every coding agent. ~/.agents/AGENTS.md is where Omarchy
+# keeps it (`omarchy agent instructions`) and links each harness to, so it
+# points at this repo's copy.
+- name: "Agents | Ensure ~/.agents exists"
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.agents"
+    state: directory
+    mode: "0755"
+
+- name: "Agents | Check existing instructions"
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/.agents/AGENTS.md"
+  register: agents_md_stat
+
+- name: "Agents | Read existing instructions"
+  ansible.builtin.slurp:
+    path: "{{ ansible_facts['user_dir'] }}/.agents/AGENTS.md"
+  register: agents_md_file
+  when:
+    - agents_md_stat.stat.exists
+    - agents_md_stat.stat.isreg
+
+# Omarchy seeds the file with a single HTML comment; anything more is rules
+# someone wrote, so keep them aside before the link replaces the file.
+- name: "Agents | Back up existing instructions"
+  ansible.builtin.copy:
+    src: "{{ ansible_facts['user_dir'] }}/.agents/AGENTS.md"
+    dest: "{{ ansible_facts['user_dir'] }}/.agents/AGENTS.md.bak"
+    remote_src: true
+    mode: "0644"
+  when:
+    - agents_md_file.content is defined
+    - (agents_md_file.content | b64decode | regex_replace('(?s)<!--.*?-->', '') | trim) != ''
+
+- name: "Agents | Link instructions"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/AGENTS.md"
+    dest: "{{ ansible_facts['user_dir'] }}/.agents/AGENTS.md"
+    state: link
+    force: true
+
+- name: "Agents | Check harness instructions"
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ agents_harness_files }}"
+  register: agents_harness_stat
+
+# Only links and missing files are replaced; a harness file of its own is
+# left for `omarchy agent instructions`, which keeps it as .bak.
+- name: "Agents | Link harnesses"
+  ansible.builtin.file:
+    src: "{{ ansible_facts['user_dir'] }}/.agents/AGENTS.md"
+    dest: "{{ item.item }}"
+    state: link
+    force: true
+  loop: "{{ agents_harness_stat.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when:
+    - (item.item | dirname) is directory
+    - not item.stat.exists or item.stat.islnk
+
+- name: "Agents | Check for Omarchy"
+  ansible.builtin.stat:
+    path: /usr/share/omarchy
+  register: agents_omarchy
+
+# Omarchy knows every other harness's instructions path.
+- name: "Agents | Link remaining harnesses (Omarchy)"
+  ansible.builtin.command:
+    cmd: omarchy-agent-instructions
+  register: agents_omarchy_link
+  changed_when: "'Linked' in agents_omarchy_link.stdout"
+  when: agents_omarchy.stat.exists

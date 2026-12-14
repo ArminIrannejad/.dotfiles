@@ -19,7 +19,7 @@ if [ -d "$HOME/.pi/agent/install" ]; then
   _task_done
 fi
 
-for file in AGENTS.md APPEND_SYSTEM.md; do
+for file in APPEND_SYSTEM.md; do
   if [ -L "$HOME/.pi/agent/$file" ]; then
     __task "Removing Pi $file symlink"
     _cmd "rm -f $HOME/.pi/agent/$file"
