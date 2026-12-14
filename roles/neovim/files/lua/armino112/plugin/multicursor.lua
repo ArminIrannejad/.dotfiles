@@ -1,45 +1,18 @@
-vim.pack.add({
-    {
-        src = "https://github.com/jake-stewart/multicursor.nvim",
-    },
+local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+
+vim.keymap.set("n", "<Esc>", function()
+  if #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0 then
+    vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+  end
+end, { desc = "Clear multicursors" })
+
+local function set_hl()
+  vim.api.nvim_set_hl(0, "MCursor", { bg = "#ff2222", fg = "#1e1e1e" })
+  vim.api.nvim_set_hl(0, "MCursorVisual", { bg = "#ff2222", fg = "#1e1e1e" })
+end
+
+set_hl()
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("multicursor_highlights", { clear = true }),
+  callback = set_hl,
 })
-
-local mc = require("multicursor-nvim")
-mc.setup()
-
-local set = vim.keymap.set
-
-set({ "n", "x" }, "Q", mc.toggleCursor)
-
--- set({ "n", "x" }, "<M-k>", function() mc.lineAddCursor(-1) end)
--- set({ "n", "x" }, "<M-j>", function() mc.lineAddCursor(1) end)
-
--- Mouse support
--- set("n", "<c-leftmouse>", mc.handleMouse)
--- set("n", "<c-leftdrag>", mc.handleMouseDrag)
--- set("n", "<c-leftrelease>", mc.handleMouseRelease)
-
--- Multicursor-only keymaps
-mc.addKeymapLayer(function(layerSet)
-    -- layerSet({ "n", "x" }, "<left>", mc.prevCursor)
-    -- layerSet({ "n", "x" }, "<right>", mc.nextCursor)
-    -- layerSet({ "n", "x" }, "<leader>x", mc.deleteCursor)
-
-    layerSet("n", "<esc>", function()
-        if not mc.cursorsEnabled() then
-            mc.enableCursors()
-        else
-            mc.clearCursors()
-        end
-    end)
-end)
-
-local hl = vim.api.nvim_set_hl
--- hl(0, "MultiCursorCursor", { reverse = true })
-hl(0, "MultiCursorCursor", { bg = "#ff2222", fg = "#1e1e1e" })
-hl(0, "MultiCursorVisual", { bg = "#ff2222", fg = "#1e1e1e" })
-hl(0, "MultiCursorSign", { link = "SignColumn" })
-hl(0, "MultiCursorMatchPreview", { link = "Search" })
-hl(0, "MultiCursorDisabledCursor", { bg = "#ff2222", fg = "#1e1e1e" })
-hl(0, "MultiCursorDisabledVisual", { bg = "#ff2222", fg = "#1e1e1e" })
-hl(0, "MultiCursorDisabledSign", { link = "SignColumn" })
