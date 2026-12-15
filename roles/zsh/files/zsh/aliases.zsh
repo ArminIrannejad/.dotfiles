@@ -30,5 +30,9 @@ krate() {
     print -u2 "usage: krate <delay-ms> <rate-hz>"
     return 1
   fi
-  hyprctl keyword input:repeat_delay "$1" && hyprctl keyword input:repeat_rate "$2"
+  if [[ $1 != <-> || $2 != <-> ]]; then
+    print -u2 "krate: delay and rate must be integers"
+    return 1
+  fi
+  hyprctl eval "hl.config({ input = { repeat_delay = $1, repeat_rate = $2 } })"
 }
