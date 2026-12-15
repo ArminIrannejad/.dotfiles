@@ -1,32 +1,3 @@
--- Keep only your personal keybinding overrides here. Add new bindings with
--- o.bind or replace defaults with o.rebind.
-
--- See current bindings and descriptions:
---   omarchy menu keybindings --print
-
--- To disable every Omarchy default binding, set this in
--- ~/.config/hypr/hyprland.lua before require("default.hypr.omarchy"), then add
--- only the bindings you want below:
---   omarchy_default_bindings = false
-
--- To disable only the preinstalled app/webapp bindings, set this in the same
--- place in ~/.config/hypr/hyprland.lua:
---   omarchy_preinstalled_bindings = false
-
--- Add a new binding. xdg-terminal-exec opens the default terminal.
--- o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh your-server")
-
--- Change an existing binding. o.rebind takes the same arguments as o.bind.
--- This example replaces the default file manager with Flea.
--- o.rebind("SUPER + SHIFT + F", "File manager", { launch = "flea" })
-
--- Disable a default binding without replacing it.
--- hl.unbind("SUPER + SHIFT + B")
-
--- Logitech MX Keys examples:
--- o.bind("SUPER + H", nil, "voxtype record toggle")
--- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
-
 local workspace_keys = {
   { "SUPER + SHIFT + code:21", 1 },
   { "SUPER + code:34", 2 },
@@ -62,12 +33,8 @@ for _, d in ipairs(move_directions) do
   o.rebind("SUPER + SHIFT + " .. d[1], "Move window " .. d[3], hl.dsp.window.move({ direction = d[3] }))
 end
 
--- SUPER + K (Omarchy keybindings menu) is taken by focus-up above.
 o.bind("SUPER + CTRL + SLASH", "Keybindings", { menu = "learn.keybindings" })
 
--- Resize mode: SUPER + R, then hjkl (SHIFT for small steps). Escape, Return or
--- SUPER + R leave it. Omarchy's own resize keys sit on code:20/21, which the
--- workspace keys above take over.
 o.bind("SUPER + R", "Resize mode", hl.dsp.submap("resize"))
 hl.define_submap("resize", function()
   local steps = {
