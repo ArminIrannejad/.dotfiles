@@ -48,7 +48,8 @@ fi
 [ -d /usr/local/go/bin ] && export PATH="/usr/local/go/bin:$PATH"
 [ -d "$HOME/go/bin" ] && export PATH="$HOME/go/bin:$PATH"
 
-export GPG_TTY="$(tty 2>/dev/null || true)"
+# $TTY is set by zsh itself; $(tty) would fork on every zsh, scripts included.
+export GPG_TTY="$TTY"
 export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship.toml"
 
 # Spark Connect progress bar for databricks-connect
