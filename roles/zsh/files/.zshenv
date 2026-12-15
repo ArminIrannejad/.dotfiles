@@ -1,5 +1,8 @@
 # ~/.config/zsh/.zshenv
 
+# Keep PATH entries unique; nested shells otherwise stack every prepend again.
+typeset -U path PATH
+
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_DATA_HOME="$HOME/.local/share"
