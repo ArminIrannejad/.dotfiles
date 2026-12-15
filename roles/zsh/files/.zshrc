@@ -27,14 +27,31 @@ _zcompile_if_stale() {
   [[ -s $1 && ( ! -s $1.zwc || $1 -nt $1.zwc ) ]] && zcompile -R -- "$1"
 }
 
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init zsh)"
-fi
+_zsh_cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+[[ -d $_zsh_cache_dir ]] || mkdir -p "$_zsh_cache_dir"
+
+# Cache a tool's generated init script instead of running the tool on every
+# start. Regenerated when the binary is updated or the arguments change.
+# Sets REPLY to the script path; the caller sources it at its own scope.
+# Usage: _cached_init <name> <command> [args...] && source "$REPLY"
+_cached_init() {
+  local cache="$_zsh_cache_dir/init-$1.zsh" bin=${commands[$2]} stamp out
+  shift
+  [[ -n $bin ]] || return 1
+  [[ -s $cache && $cache -nt $bin ]] && IFS= read -r stamp < "$cache"
+  if [[ $stamp != "# $*" ]]; then
+    out="$("$@")" || return 1
+    print -r -- "# $*"$'\n'"$out" >| "$cache"
+  fi
+  _zcompile_if_stale "$cache"
+  REPLY=$cache
+}
+
+_cached_init zoxide zoxide init zsh && source "$REPLY"
 
 autoload -Uz compinit
 
-zcompdump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
-mkdir -p "${zcompdump:h}"
+zcompdump="$_zsh_cache_dir/zcompdump"
 
 if [[ -z "$_COMPINIT_DONE" ]]; then # to avoid multiple calls, 186ms -> 54ms
   typeset -g _COMPINIT_DONE=1
@@ -50,7 +67,7 @@ fi
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 
-command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
+_cached_init fzf fzf --zsh && source "$REPLY"
 
 for zsh_config in fzf aliases bindings plugins prompt; do
   [[ -f "$ZDOTDIR/${zsh_config}.zsh" ]] || continue
