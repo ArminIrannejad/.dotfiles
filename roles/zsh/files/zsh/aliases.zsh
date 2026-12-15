@@ -25,3 +25,10 @@ alias vim='nvim'
 alias activate="source .venv/bin/activate"
 alias time="/usr/bin/time -f $'\n\033[1;34mreal\033[0m %E\n\033[1;32muser\033[0m %U\n\033[1;31msys \033[0m %S'"
 
+krate() {
+  if (( $# != 2 )); then
+    print -u2 "usage: krate <delay-ms> <rate-hz>"
+    return 1
+  fi
+  hyprctl keyword input:repeat_delay "$1" && hyprctl keyword input:repeat_rate "$2"
+}
