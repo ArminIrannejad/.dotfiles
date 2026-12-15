@@ -22,6 +22,11 @@ setopt AUTOCD
 setopt NOBEEP
 setopt NUMERIC_GLOB_SORT
 
+# Byte-compile a sourced file; `source` picks up file.zwc when it is newer.
+_zcompile_if_stale() {
+  [[ -s $1 && ( ! -s $1.zwc || $1 -nt $1.zwc ) ]] && zcompile -R -- "$1"
+}
+
 if command -v zoxide >/dev/null 2>&1; then
   eval "$(zoxide init zsh)"
 fi
@@ -39,6 +44,7 @@ if [[ -z "$_COMPINIT_DONE" ]]; then # to avoid multiple calls, 186ms -> 54ms
   else
     compinit -d "$zcompdump"
   fi
+  _zcompile_if_stale "$zcompdump"
 fi
 
 zstyle ':completion:*' menu select
@@ -47,7 +53,9 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 
 for zsh_config in fzf aliases bindings plugins prompt; do
-  [[ -f "$ZDOTDIR/${zsh_config}.zsh" ]] && source "$ZDOTDIR/${zsh_config}.zsh"
+  [[ -f "$ZDOTDIR/${zsh_config}.zsh" ]] || continue
+  _zcompile_if_stale "$ZDOTDIR/${zsh_config}.zsh"
+  source "$ZDOTDIR/${zsh_config}.zsh"
 done
 
 [ -f "$HOME/.ghcup/env" ] && . "$HOME/.ghcup/env"

@@ -9,6 +9,11 @@ _zplugin_load() {
     git clone --depth=1 "https://github.com/${1}/${2}" "$plugin_path" \
       || { echo "ERROR: failed to install ${2}" >&2; return 1; }
   fi
+  # Compile what gets sourced; zsh-vi-mode alone is ~8k lines to parse.
+  local f
+  for f in "$plugin_path"/{*.zsh,fast-highlight,fast-string-highlight}(N.); do
+    _zcompile_if_stale "$f"
+  done
   [[ -f "${plugin_path}/${2}.plugin.zsh" ]] && source "${plugin_path}/${2}.plugin.zsh"
 }
 
