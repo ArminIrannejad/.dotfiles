@@ -20,6 +20,12 @@ fi
 
 export PATH="$HOME/.local/bin:$PATH"
 
+# mise shims resolve the tool version per directory when called, so no
+# per-prompt `mise activate` hook is needed. Trade-off: mise [env] and hooks
+# are not applied.
+[[ -d "${MISE_DATA_DIR:-$XDG_DATA_HOME/mise}/shims" ]] &&
+  export PATH="${MISE_DATA_DIR:-$XDG_DATA_HOME/mise}/shims:$PATH"
+
 # Temurin 21 is required by Spark 4.0 / Hadoop. Set it even when a parent shell
 # exported a stale JAVA_HOME for a newer JDK. Fall back to the platform default
 # on systems where Temurin 21 is not installed.
