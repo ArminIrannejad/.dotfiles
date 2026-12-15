@@ -30,8 +30,20 @@ zplugin-update() {
 # (~24 ms per Enter on this laptop).
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 
-_zplugin_load zdharma-continuum fast-syntax-highlighting
-_zplugin_load Aloxaf fzf-tab
-_zplugin_load zsh-users zsh-autosuggestions
-_zplugin_load zsh-users zsh-history-substring-search
+# Line-editing extras load right after the first prompt is drawn (~40 ms
+# sooner prompt). Run `ZSH_NO_DEFER=1 zsh` to load them eagerly instead.
+_zplugin_load_deferred() {
+  _zplugin_load zdharma-continuum fast-syntax-highlighting
+  _zplugin_load Aloxaf fzf-tab
+  _zplugin_load zsh-users zsh-autosuggestions
+  _zplugin_load zsh-users zsh-history-substring-search
+}
+
+if [[ -z $ZSH_NO_DEFER ]] && _zplugin_load romkatv zsh-defer \
+  && (( $+functions[zsh-defer] )); then
+  zsh-defer _zplugin_load_deferred
+else
+  _zplugin_load_deferred
+fi
+
 _zplugin_load jeffreytse zsh-vi-mode
