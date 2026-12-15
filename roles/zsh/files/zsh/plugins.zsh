@@ -26,6 +26,10 @@ zplugin-update() {
 }
 
 
+# Bind autosuggest widgets once instead of re-wrapping them on every prompt
+# (~24 ms per Enter on this laptop).
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+
 _zplugin_load zdharma-continuum fast-syntax-highlighting
 _zplugin_load Aloxaf fzf-tab
 _zplugin_load zsh-users zsh-autosuggestions
