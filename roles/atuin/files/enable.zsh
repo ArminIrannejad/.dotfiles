@@ -10,9 +10,16 @@
   if (( ! ${+widgets[atuin-search-viins]} || ! ${+widgets[atuin-search-vicmd]} )); then
     # Atuin prepends its own strategy. Keep that change local to this function.
     local -a ZSH_AUTOSUGGEST_STRATEGY=("${ZSH_AUTOSUGGEST_STRATEGY[@]}")
-    local atuin_init
-    atuin_init=$(atuin init zsh --disable-ctrl-r --disable-up-arrow) || return 1
-    eval "$atuin_init" || return 1
+    local -a atuin_args=(init zsh --disable-ctrl-r --disable-up-arrow)
+    # Reuse the dotfiles .zshrc cache when present; plain eval otherwise.
+    if (( ${+functions[_cached_init]} )); then
+      _cached_init atuin atuin "${atuin_args[@]}" || return 1
+      source "$REPLY" || return 1
+    else
+      local atuin_init
+      atuin_init=$(atuin "${atuin_args[@]}") || return 1
+      eval "$atuin_init" || return 1
+    fi
   fi
 
   _dotfiles_atuin_bindkeys() {
