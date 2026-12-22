@@ -82,29 +82,45 @@ window_behavior:
       shown_on_top: false
 
 workspaces:
+  # Every workspace is keep_alive, so all 10 configs stay active. Without a
+  # monitor binding, a monitor that (re)connects (sleep/wake, dock) finds no
+  # inactive config left and ends up with no workspace at all. Binding each
+  # workspace makes GlazeWM move it back to its monitor on reconnect.
+  # Monitor indices are sorted by position: 0 = left, 1 = right (primary).
+  # With a single monitor, workspaces bound to a missing index fall back to
+  # the focused monitor.
   - name: "1"
+    bind_to_monitor: 1
     keep_alive: true
   - name: "2"
+    bind_to_monitor: 1
     keep_alive: true
   - name: "3"
+    bind_to_monitor: 1
     keep_alive: true
   - name: "4"
+    bind_to_monitor: 1
     keep_alive: true
   - name: "5"
+    bind_to_monitor: 1
     keep_alive: true
   - name: "6"
+    bind_to_monitor: 0
     keep_alive: true
   - name: "7"
+    bind_to_monitor: 0
     keep_alive: true
   - name: "8"
+    bind_to_monitor: 0
     keep_alive: true
   - name: "9"
+    bind_to_monitor: 0
     keep_alive: true
   # Named "10" so yasb's natural sort puts it last, still labelled "0".
   - name: "10"
     display_name: "0"
+    bind_to_monitor: 0
     keep_alive: true
-
 
 window_rules:
   - commands: ["set-floating"]
