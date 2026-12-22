@@ -54,18 +54,28 @@
     - can_install_packages | default(false)
     - bambustudio_repo.rc == 0
 
-# Bambu Studio is wxWidgets on GTK3 and misbehaves under native Wayland, so the
-# user-level launcher entry shadows the packaged one and forces XWayland.
-- name: "Bambustudio | Archlinux | Ensure applications directory exists"
+# The wrapper forces XWayland and picks GDK_SCALE per monitor (see the script);
+# the user-level launcher entry shadows the packaged one to go through it.
+- name: "Bambustudio | Archlinux | Ensure user directories exist"
   ansible.builtin.file:
-    path: "{{ ansible_facts['env']['HOME'] }}/.local/share/applications"
+    path: "{{ item }}"
     state: directory
+    mode: "0755"
+  loop:
+    - "{{ bin_dir }}"
+    - "{{ ansible_facts['env']['HOME'] }}/.local/share/applications"
+  when: bambustudio_repo.rc == 0
+
+- name: "Bambustudio | Archlinux | Install launch wrapper"
+  ansible.builtin.copy:
+    src: bambu-studio
+    dest: "{{ bin_dir }}/bambu-studio"
     mode: "0755"
   when: bambustudio_repo.rc == 0
 
-- name: "Bambustudio | Archlinux | Launch under X11"
-  ansible.builtin.copy:
-    src: BambuStudio.desktop
+- name: "Bambustudio | Archlinux | Launch through the wrapper"
+  ansible.builtin.template:
+    src: BambuStudio.desktop.j2
     dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/applications/BambuStudio.desktop"
     mode: "0644"
   when: bambustudio_repo.rc == 0

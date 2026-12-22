@@ -1,0 +1,7 @@
+#!/bin/sh
+# Bambu Studio is wxWidgets on GTK3 and misbehaves under native Wayland, so run
+# it on XWayland. Omarchy exports one session-wide GDK_SCALE that follows the
+# HiDPI laptop panel, which doubles the UI on a 1x external monitor, so match
+# the scale of the monitor it opens on instead.
+scale=$(hyprctl monitors -j 2>/dev/null | jq -r '[.[] | select(.focused)][0].scale // 1 | round' 2>/dev/null)
+GDK_BACKEND=x11 GDK_SCALE="${scale:-1}" exec /usr/bin/bambu-studio "$@"
