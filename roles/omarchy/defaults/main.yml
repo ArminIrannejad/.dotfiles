@@ -3,4 +3,5 @@ omarchy_workspaces_plugin: armino112.workspaces
 omarchy_configs:
   - hypr/bindings.lua
   - hypr/input.lua
+  - hypr/workspaces.lua
   - foot/foot.ini

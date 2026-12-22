@@ -11,10 +11,9 @@ BarWidget {
   id: root
   moduleName: "omarchy.workspaces"
 
-  // Every monitor has workspaces 1-10 of its own, which Hyprland numbers in a
-  // block of ten per monitor: 1-10, 11-20, and so on (see
-  // default/hypr/monitor-workspaces.lua). Each bar shows its own monitor's block,
-  // numbered 1-10, and the one that monitor shows, whichever monitor has focus.
+  // Workspaces 1-9 and 0 are shared by every monitor, as in GlazeWM (see
+  // ~/.config/hypr/workspaces.lua). Every bar shows the same row; the one this
+  // monitor shows glows.
   readonly property int slots: 10
 
   readonly property var monitor: {
@@ -24,47 +23,12 @@ BarWidget {
   }
   readonly property string monitorName: root.monitor ? root.monitor.name : ""
 
-  // Connector -> block, from the file Hyprland keeps them in.
-  property var blocks: ({})
-
-  function readBlocks(text) {
-    var next = {}
-    var lines = String(text || "").split("\n")
-    for (var i = 0; i < lines.length; i++) {
-      var fields = lines[i].split("\t")
-      if (fields.length >= 3 && fields[1] !== "") next[fields[1]] = parseInt(fields[0], 10)
-    }
-    root.blocks = next
-  }
-
-  FileView {
-    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/monitors/workspaces"
-    watchChanges: true
-    printErrors: false
-    onFileChanged: reload()
-    onLoaded: root.readBlocks(text())
-    onLoadFailed: root.readBlocks("")
-  }
-
-  function blockOf(id) {
-    return Math.floor((id - 1) / root.slots)
-  }
-
   function slotOf(id) {
     return (id - 1) % root.slots + 1
   }
 
   function activeWorkspaceId() {
     return root.monitor && root.monitor.activeWorkspace ? root.monitor.activeWorkspace.id : -1
-  }
-
-  // Until Hyprland has written the file, the workspace a monitor shows is in
-  // its own block.
-  readonly property int block: {
-    var block = root.blocks[root.monitorName]
-    if (block !== undefined) return block
-    var active = root.activeWorkspaceId()
-    return active > 0 ? root.blockOf(active) : 0
   }
 
   function workspaceById(id) {
@@ -76,28 +40,18 @@ BarWidget {
     return null
   }
 
-  // The first five of the monitor's own, and any of the rest that exist. After
-  // them come workspaces that are only visiting: those of a monitor that is
-  // unplugged, which had no room to join this one's.
+  // Workspaces 1-5 always, and any of 6-10 that exist.
   function workspaceIds() {
-    var base = root.block * root.slots
-    var ids = [base + 1, base + 2, base + 3, base + 4, base + 5]
-    var guests = []
+    var ids = [1, 2, 3, 4, 5]
     var values = Hyprland.workspaces.values
 
     for (var i = 0; i < values.length; i++) {
       var id = values[i].id
-      if (id <= 0) continue
-      if (root.blockOf(id) === root.block) {
-        if (ids.indexOf(id) === -1) ids.push(id)
-      } else if (values[i].monitor && values[i].monitor.name === root.monitorName) {
-        guests.push(id)
-      }
+      if (id > 0 && id <= root.slots && ids.indexOf(id) === -1) ids.push(id)
     }
 
     ids.sort(function(left, right) { return left - right })
-    guests.sort(function(left, right) { return left - right })
-    return ids.concat(guests)
+    return ids
   }
 
   function dispatch(expression) {
@@ -105,11 +59,7 @@ BarWidget {
   }
 
   function focusWorkspace(id) {
-    if (root.blockOf(id) === root.block) {
-      root.dispatch("o.workspaces.focus(" + root.slotOf(id) + ", \"" + root.monitorName + "\")")
-    } else {
-      root.dispatch("hl.dsp.focus({ workspace = \"" + id + "\" })")
-    }
+    root.dispatch("o.workspaces.focus(" + id + ")")
   }
 
   // A wheel notch moves one entry along the row, and a touchpad adds up its
@@ -264,13 +214,6 @@ BarWidget {
         readonly property bool occupied: workspace !== null && workspace.toplevels.values.length > 0
         readonly property bool shown: root.monitor !== null && root.monitor.activeWorkspace !== null && root.monitor.activeWorkspace.id === modelData
         readonly property int slot: root.slotOf(modelData)
-        readonly property bool firstGuest: root.blockOf(modelData) !== root.block && index > 0 && root.blockOf(root.workspaceIds()[index - 1]) === root.block
-        required property int index
-
-        // A gap sets visiting workspaces apart from the monitor's own.
-        Layout.leftMargin: firstGuest && !root.vertical ? Style.space(6) : 0
-        Layout.topMargin: firstGuest && root.vertical ? Style.space(6) : 0
-
         bar: root.bar
         text: slot === root.slots ? "0" : String(slot)
         labelVisible: !shown

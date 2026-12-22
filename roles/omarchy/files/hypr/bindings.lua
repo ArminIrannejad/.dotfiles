@@ -1,3 +1,5 @@
+require("hypr.workspaces")
+
 local workspace_keys = {
   { "SUPER + SHIFT + code:21", 1 },
   { "SUPER + code:34", 2 },
