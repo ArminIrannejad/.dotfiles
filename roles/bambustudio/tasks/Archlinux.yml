@@ -54,6 +54,22 @@
     - can_install_packages | default(false)
     - bambustudio_repo.rc == 0
 
+# Bambu Studio is wxWidgets on GTK3 and misbehaves under native Wayland, so the
+# user-level launcher entry shadows the packaged one and forces XWayland.
+- name: "Bambustudio | Archlinux | Ensure applications directory exists"
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/share/applications"
+    state: directory
+    mode: "0755"
+  when: bambustudio_repo.rc == 0
+
+- name: "Bambustudio | Archlinux | Launch under X11"
+  ansible.builtin.copy:
+    src: BambuStudio.desktop
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/applications/BambuStudio.desktop"
+    mode: "0644"
+  when: bambustudio_repo.rc == 0
+
 - name: "Bambustudio | Archlinux | Package installation skipped"
   ansible.builtin.debug:
     msg: "Bambu Studio installation skipped because sudo or the Omarchy repo is unavailable."
