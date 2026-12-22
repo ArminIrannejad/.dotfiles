@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = bambustudio-bin
+
+[Action]
+Description = Making Bambu Studio directories readable...
+When = PostTransaction
+Exec = /usr/bin/find /opt/bambustudio-bin -type d -exec chmod 755 {} +

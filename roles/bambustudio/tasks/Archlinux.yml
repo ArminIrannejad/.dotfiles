@@ -10,10 +10,45 @@
   failed_when: false
   check_mode: false
 
+# The package ships every directory under /opt/bambustudio-bin as 0700, so
+# only root can launch it. The hook reapplies the fix after each upgrade; it
+# goes in first so the install below already runs it.
+- name: "Bambustudio | Archlinux | Ensure pacman hooks directory exists"
+  ansible.builtin.file:
+    path: /etc/pacman.d/hooks
+    state: directory
+    mode: "0755"
+  become: true
+  when:
+    - can_install_packages | default(false)
+    - bambustudio_repo.rc == 0
+
+- name: "Bambustudio | Archlinux | Install pacman hook to fix permissions"
+  ansible.builtin.copy:
+    src: bambustudio-bin-permissions.hook
+    dest: /etc/pacman.d/hooks/bambustudio-bin-permissions.hook
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when:
+    - can_install_packages | default(false)
+    - bambustudio_repo.rc == 0
+
 - name: "Bambustudio | Archlinux | Install Bambu Studio"
   community.general.pacman:
     name: bambustudio-bin
     state: present
+  become: true
+  when:
+    - can_install_packages | default(false)
+    - bambustudio_repo.rc == 0
+
+- name: "Bambustudio | Archlinux | Make directories readable"
+  ansible.builtin.command:
+    cmd: find /opt/bambustudio-bin -type d ! -perm 755 -print -exec chmod 755 {} +
+  register: bambustudio_chmod
+  changed_when: bambustudio_chmod.stdout | length > 0
   become: true
   when:
     - can_install_packages | default(false)
