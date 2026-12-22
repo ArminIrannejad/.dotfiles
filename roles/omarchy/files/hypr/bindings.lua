@@ -33,6 +33,10 @@ for _, d in ipairs(move_directions) do
   o.rebind("SUPER + SHIFT + " .. d[1], "Move window " .. d[3], hl.dsp.window.move({ direction = d[3] }))
 end
 
+o.rebind("SUPER + SHIFT + A", "Move workspace to left monitor", o.workspaces.move_to_monitor("l"))
+o.rebind("SUPER + SHIFT + S", "Move workspace to right monitor", o.workspaces.move_to_monitor("r"))
+o.bind("SUPER + SHIFT + D", "Google Maps", { webapp = "https://maps.google.com/", focus = true })
+
 o.bind("SUPER + CTRL + SLASH", "Keybindings", { menu = "learn.keybindings" })
 
 o.bind("SUPER + R", "Resize mode", hl.dsp.submap("resize"))
