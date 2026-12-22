@@ -1,0 +1,25 @@
+---
+# bambustudio-bin comes from the Omarchy package repo, which tracks upstream
+# releases. Plain Arch only has the AUR build-from-source package, so skip there.
+
+- name: "Bambustudio | Archlinux | Check for the Omarchy repo"
+  ansible.builtin.command:
+    cmd: pacman -Si omarchy/bambustudio-bin
+  register: bambustudio_repo
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: "Bambustudio | Archlinux | Install Bambu Studio"
+  community.general.pacman:
+    name: bambustudio-bin
+    state: present
+  become: true
+  when:
+    - can_install_packages | default(false)
+    - bambustudio_repo.rc == 0
+
+- name: "Bambustudio | Archlinux | Package installation skipped"
+  ansible.builtin.debug:
+    msg: "Bambu Studio installation skipped because sudo or the Omarchy repo is unavailable."
+  when: not (can_install_packages | default(false)) or bambustudio_repo.rc != 0

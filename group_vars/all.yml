@@ -45,6 +45,7 @@ default_roles:
   - wget
   - windows # wsl only
   - omarchy # arch + omarchy only
+  - bambustudio # arch + omarchy only
   - zoxide
   - zsh
 
