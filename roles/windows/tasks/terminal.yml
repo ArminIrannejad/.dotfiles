@@ -1,0 +1,40 @@
+---
+- name: "{{ role_name | capitalize }} | Find Windows Terminal settings directory"
+  ansible.builtin.command:
+    argv:
+      - powershell.exe
+      - -NoProfile
+      - -NonInteractive
+      - -Command
+      - >-
+        $ErrorActionPreference = 'Stop';
+        $package = Get-AppxPackage -Name Microsoft.WindowsTerminal;
+        if (-not $package) { $package = Get-AppxPackage -Name Microsoft.WindowsTerminalPreview };
+        if ($package) { Join-Path $env:LOCALAPPDATA "Packages\$($package.PackageFamilyName)\LocalState" }
+  register: windows_terminal_native_dir
+  changed_when: false
+  check_mode: false
+
+- name: "{{ role_name | capitalize }} | Deploy Windows Terminal settings"
+  when: windows_terminal_native_dir.stdout | trim | length > 0
+  block:
+    - name: "{{ role_name | capitalize }} | Resolve Windows Terminal path in WSL"
+      ansible.builtin.command:
+        argv:
+          - wslpath
+          - -u
+          - "{{ windows_terminal_native_dir.stdout | trim }}"
+      register: windows_terminal_dir
+      changed_when: false
+      check_mode: false
+
+    - name: "{{ role_name | capitalize }} | Ensure Windows Terminal settings directory exists"
+      ansible.builtin.file:
+        path: "{{ windows_terminal_dir.stdout }}"
+        state: directory
+
+    - name: "{{ role_name | capitalize }} | Copy Windows Terminal settings"
+      ansible.builtin.copy:
+        src: terminal/settings.json
+        dest: "{{ windows_terminal_dir.stdout }}/settings.json"
+        backup: true

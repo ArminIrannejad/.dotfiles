@@ -36,6 +36,9 @@
         src: .wslconfig
         dest: "{{ windows_home }}/.wslconfig"
 
+    - name: "{{ role_name | capitalize }} | Configure Windows Terminal"
+      ansible.builtin.import_tasks: terminal.yml
+
     - name: "{{ role_name | capitalize }} | Render GlazeWM config"
       ansible.builtin.template:
         src: glazewm/config.yaml.j2
