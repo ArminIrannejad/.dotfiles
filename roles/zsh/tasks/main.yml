@@ -110,6 +110,7 @@
     depth: 1
     update: true
   loop:
+    - { repo: "romkatv/zsh-defer", name: "zsh-defer" }
     - { repo: "zdharma-continuum/fast-syntax-highlighting", name: "fast-syntax-highlighting" }
     - { repo: "Aloxaf/fzf-tab", name: "fzf-tab" }
     - { repo: "zsh-users/zsh-autosuggestions", name: "zsh-autosuggestions" }
