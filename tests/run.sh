@@ -55,6 +55,8 @@ for distro in "${distros[@]}"; do
       echo "### running optional pi role"
       ansible-playbook main.yml -t pi -e pi_install_claude_code=false
       echo "### pi role exit: $?"
+      echo "### checking zsh startup"
+      bash tests/zsh-startup.sh || exit 1
       bash /verify.sh
     ' || rc=1
 done
