@@ -30,6 +30,8 @@
     "npm:pi-x-ide",
     "npm:pi-mermaid",
     "npm:pi-claude-bridge",
+    "npm:@juicesharp/rpiv-ask-user-question",
+    "npm:@juicesharp/rpiv-todo",
     "npm:@specode/pi-subscription-usage@2.0.0",
     "git:github.com/tmustier/pi-nes"
   ]
