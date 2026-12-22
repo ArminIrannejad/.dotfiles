@@ -37,13 +37,17 @@
   # startup) before every command runs. Record history in the background
   # instead: preexec forks `history start`, which drops the id in a file, and
   # precmd forks a job that picks the id up and runs `history end`. Neither
-  # hook waits on atuin. Atuin's output capture needs ATUIN_HISTORY_ID in the
-  # shell, so keep the stock hooks when its pty proxy owns the terminal.
-  if [[ ${__atuin_pty_proxy_owns_tty-} != 1 ]] && (( ${+functions[_atuin_preexec]} )); then
-    typeset -g _dotfiles_atuin_dir=${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}/dotfiles-atuin
+  # hook waits on atuin. Keep the stock hooks for output capture, versions
+  # whose generated hooks don't use --hook, and unavailable runtime dirs.
+  local atuin_runtime=${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}/dotfiles-atuin
+  if [[ ${__atuin_pty_proxy_owns_tty-} != 1 &&
+        ${functions[_atuin_preexec]-} == *'history start '*--hook* &&
+        ${functions[_atuin_precmd]-} == *'history end '*--hook* ]] &&
+     { [[ -d $atuin_runtime ]] || mkdir -p -m 700 -- "$atuin_runtime" 2>/dev/null; } &&
+     [[ -w $atuin_runtime && -x $atuin_runtime ]]; then
+    typeset -g _dotfiles_atuin_dir=$atuin_runtime
     typeset -g _dotfiles_atuin_pending= _dotfiles_atuin_t0=
     typeset -gi _dotfiles_atuin_seq=0
-    [[ -d $_dotfiles_atuin_dir ]] || mkdir -p -m 700 -- "$_dotfiles_atuin_dir"
 
     _atuin_preexec() {
       local f=$_dotfiles_atuin_dir/$$.$(( ++_dotfiles_atuin_seq ))
@@ -95,7 +99,7 @@
   }
 
   # Apply again after zsh-vi-mode sets its own history bindings.
-  if (( ${+functions[zvm_init]} && ! ${zvm_after_init_commands[(I)_dotfiles_atuin_bindkeys]} )); then
+  if (( ${+functions[zvm_init]} && ! ${zvm_after_init_commands[(I)_dotfiles_atuin_bindkeys]:-0} )); then
     zvm_after_init_commands+=(_dotfiles_atuin_bindkeys)
   fi
   _dotfiles_atuin_bindkeys
