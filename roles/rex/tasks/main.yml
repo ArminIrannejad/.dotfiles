@@ -1,0 +1,7 @@
+---
+# Rex ships the same static server for every Linux distribution, and its
+# --user install needs no sudo, so one task file covers them all. On macOS the
+# Rex app bundles the server and is installed by hand.
+- name: "Rex | Set up the Rex server"
+  ansible.builtin.include_tasks: linux.yml
+  when: ansible_facts['system'] == 'Linux'

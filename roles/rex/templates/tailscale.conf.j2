@@ -1,0 +1,5 @@
+# Join the tailnet as its own device with Rex's built-in Tailscale, so phones
+# and other machines on the tailnet reach this server without sshd.
+[Service]
+ExecStart=
+ExecStart=%h/.local/bin/rex server run --log-format text --tailscale --tailscale-hostname %l-rex

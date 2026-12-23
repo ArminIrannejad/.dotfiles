@@ -1,0 +1,5 @@
+---
+# Join the tailnet as its own device with Rex's built-in Tailscale, so phones
+# and other machines reach the server without sshd. The device is named
+# <short hostname>-rex and needs a one-time sign-in: see `rex server status`.
+rex_tailscale: true

@@ -1,0 +1,66 @@
+---
+- name: "Rex | Check installed version"
+  ansible.builtin.command:
+    cmd: "{{ bin_dir }}/rex version"
+  register: rex_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: "Rex | Query latest release"
+  ansible.builtin.uri:
+    url: https://blob.superlogical.com/api/releases/rex/stable
+  register: rex_release
+  changed_when: false
+  check_mode: false
+  when: rex_installed.rc == 0
+
+# The script verifies the download's checksum, installs into ~/.local/bin and,
+# with systemd, runs `rex server install`: the rex.socket and rex.service user
+# units plus lingering, so the server starts at boot and survives logout. A
+# running server keeps its version until it restarts.
+- name: "Rex | Install or upgrade Rex in user bin"
+  ansible.builtin.shell:
+    cmd: curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --user
+  when: >-
+    rex_installed.rc != 0 or
+    ('rex ' ~ rex_release.json.version) not in rex_installed.stdout
+
+- name: "Rex | Check for a systemd user manager"
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['env']['XDG_RUNTIME_DIR'] | default('/nonexistent') }}/systemd/private"
+  register: rex_user_manager
+
+- name: "Rex | Run the server at boot"
+  when: rex_user_manager.stat.exists
+  block:
+    - name: "Rex | Ensure drop-in directory exists"
+      ansible.builtin.file:
+        path: "{{ config_dir }}/systemd/user/rex.service.d"
+        state: directory
+        mode: "0755"
+
+    - name: "Rex | Configure built-in Tailscale"
+      ansible.builtin.template:
+        src: tailscale.conf.j2
+        dest: "{{ config_dir }}/systemd/user/rex.service.d/tailscale.conf"
+        mode: "0644"
+      when: rex_tailscale
+      notify: Restart Rex server
+
+    - name: "Rex | Remove built-in Tailscale"
+      ansible.builtin.file:
+        path: "{{ config_dir }}/systemd/user/rex.service.d/tailscale.conf"
+        state: absent
+      when: not rex_tailscale
+      notify: Restart Rex server
+
+    # rex.socket alone starts the server on the first local `rex` command, so
+    # the tailnet device would stay offline after a reboot until then.
+    - name: "Rex | Enable rex.service"
+      ansible.builtin.systemd_service:
+        name: rex.service
+        scope: user
+        enabled: true
+        state: started
+        daemon_reload: true

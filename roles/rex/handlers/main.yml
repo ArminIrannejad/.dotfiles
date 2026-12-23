@@ -1,0 +1,9 @@
+---
+# Restarting ends every running program; Rex restores the sessions' windows
+# and history, so a config change only costs the processes.
+- name: Restart Rex server
+  ansible.builtin.systemd_service:
+    name: rex.service
+    scope: user
+    state: restarted
+    daemon_reload: true
