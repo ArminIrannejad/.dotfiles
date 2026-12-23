@@ -1,0 +1,51 @@
+---
+- name: "Tailscale | Archlinux | Install packages"
+  community.general.pacman:
+    name: tailscale
+    state: present
+  become: true
+  when: can_install_packages | default(false)
+
+- name: "Tailscale | Archlinux | Package installation skipped"
+  ansible.builtin.debug:
+    msg: "Tailscale installation skipped because sudo is unavailable."
+  when: not (can_install_packages | default(false))
+
+# Same extras as `omarchy install service tailscale`: the bar indicator and
+# Taildrop files landing in ~/Downloads.
+- name: "Tailscale | Archlinux | Check for Omarchy"
+  ansible.builtin.stat:
+    path: /usr/lib/systemd/user/omarchy-tailscale-receive.service
+  register: tailscale_omarchy
+
+- name: "Tailscale | Archlinux | Check for Tailscale"
+  ansible.builtin.stat:
+    path: /usr/bin/tailscale
+  register: tailscale_binary
+
+- name: "Tailscale | Archlinux | Omarchy extras"
+  when:
+    - tailscale_omarchy.stat.exists
+    - tailscale_binary.stat.exists
+    - ansible_facts['env']['XDG_RUNTIME_DIR'] is defined
+  block:
+    - name: "Tailscale | Archlinux | Receive Taildrop files in Downloads"
+      ansible.builtin.systemd_service:
+        name: omarchy-tailscale-receive.service
+        scope: user
+        enabled: true
+        state: started
+
+    - name: "Tailscale | Archlinux | Check the bar for the Tailscale plugin"
+      ansible.builtin.command:
+        cmd: grep -q '"omarchy.tailscale"' {{ config_dir }}/omarchy/shell.json
+      register: tailscale_bar
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: "Tailscale | Archlinux | Add Tailscale to the bar"
+      ansible.builtin.command:
+        cmd: omarchy-plugin-enable omarchy.tailscale
+      changed_when: true
+      when: tailscale_bar.rc != 0

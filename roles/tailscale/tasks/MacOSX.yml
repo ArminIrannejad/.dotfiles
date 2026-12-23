@@ -1,0 +1,6 @@
+---
+# The GUI app bundles the daemon and the CLI and runs as a system extension.
+- name: "Tailscale | MacOSX | Install Tailscale"
+  community.general.homebrew_cask:
+    name: tailscale-app
+    state: latest

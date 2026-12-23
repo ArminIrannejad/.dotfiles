@@ -17,7 +17,7 @@ export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/go/bin:/usr/local/go/bin:$P
 
 echo "== binaries =="
 for b in bat btop cmake curl duckdb eza fastfetch fd fzf gh git go hyperfine java jq \
-         lua mise nvim node npm pi python3 rg starship tmux tree unzip wget zoxide zsh uv terraform podman; do
+         lua mise nvim node npm pi python3 rg starship tmux tree unzip wget zoxide zsh uv terraform podman tailscale; do
   check_cmd "$b" "$b"
 done
 check_cmd "rustup" rustup

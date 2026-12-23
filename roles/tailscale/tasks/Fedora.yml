@@ -1,0 +1,26 @@
+---
+# Use Tailscale's own repo so every distro tracks the same upstream release.
+
+- name: "Tailscale | {{ ansible_facts['distribution'] }} | Configure Tailscale repository"
+  ansible.builtin.yum_repository:
+    name: tailscale-stable
+    description: Tailscale stable
+    baseurl: https://pkgs.tailscale.com/stable/fedora/$basearch
+    gpgkey: https://pkgs.tailscale.com/stable/fedora/repo.gpg
+    gpgcheck: true
+    repo_gpgcheck: true
+    enabled: true
+  become: true
+  when: can_install_packages | default(false)
+
+- name: "Tailscale | {{ ansible_facts['distribution'] }} | Install packages"
+  ansible.builtin.dnf:
+    name: tailscale
+    state: latest
+  become: true
+  when: can_install_packages | default(false)
+
+- name: "Tailscale | {{ ansible_facts['distribution'] }} | Package installation skipped"
+  ansible.builtin.debug:
+    msg: "Tailscale installation skipped because sudo is unavailable."
+  when: not (can_install_packages | default(false))

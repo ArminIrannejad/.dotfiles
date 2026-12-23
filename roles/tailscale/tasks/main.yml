@@ -1,0 +1,28 @@
+---
+- name: "{{ role_name | capitalize }} | Checking for distribution config: {{ ansible_facts['distribution'] }}"
+  ansible.builtin.stat:
+    path: "{{ role_path }}/tasks/{{ ansible_facts['distribution'] }}.yml"
+  register: distribution_config
+
+- name: "{{ role_name | capitalize }} | Run tasks: {{ ansible_facts['distribution'] }}"
+  ansible.builtin.include_tasks: "{{ ansible_facts['distribution'] }}.yml"
+  when: distribution_config.stat.exists
+
+# Containers and some WSL setups have no systemd to run the daemon under.
+- name: "Tailscale | Enable tailscaled"
+  ansible.builtin.systemd_service:
+    name: tailscaled
+    enabled: true
+    state: started
+  become: true
+  when:
+    - ansible_facts['system'] == 'Linux'
+    - ansible_facts['service_mgr'] == 'systemd'
+    - can_install_packages | default(false)
+
+- name: "Tailscale | Log in"
+  ansible.builtin.debug:
+    msg: >-
+      If this machine is not on your tailnet yet, run
+      `sudo tailscale up --accept-routes --operator=$USER` and open the login link.
+  when: ansible_facts['system'] == 'Linux'

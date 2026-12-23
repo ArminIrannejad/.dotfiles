@@ -1,0 +1,35 @@
+---
+# The Ubuntu archive has no tailscale package, so use Tailscale's own repo.
+
+- name: "Tailscale | {{ ansible_facts['distribution'] }} | Install repository key"
+  ansible.builtin.get_url:
+    url: "https://pkgs.tailscale.com/stable/ubuntu/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
+    dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: can_install_packages | default(false)
+
+- name: "Tailscale | {{ ansible_facts['distribution'] }} | Configure Tailscale repository"
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg]
+      https://pkgs.tailscale.com/stable/ubuntu {{ ansible_facts['distribution_release'] }} main
+    filename: tailscale
+    state: present
+  become: true
+  when: can_install_packages | default(false)
+
+- name: "Tailscale | {{ ansible_facts['distribution'] }} | Install packages"
+  ansible.builtin.apt:
+    name: tailscale
+    state: latest
+    update_cache: true
+  become: true
+  when: can_install_packages | default(false)
+
+- name: "Tailscale | {{ ansible_facts['distribution'] }} | Package installation skipped"
+  ansible.builtin.debug:
+    msg: "Tailscale installation skipped because sudo is unavailable."
+  when: not (can_install_packages | default(false))
