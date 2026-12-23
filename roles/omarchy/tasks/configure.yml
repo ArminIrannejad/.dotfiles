@@ -56,3 +56,16 @@
     replace: '"id": "{{ omarchy_workspaces_plugin }}"'
   when: omarchy_shell_json.stat.exists
   notify: Restart Omarchy shell
+
+# The shell hot-reloads shell.json, so no restart is needed.
+- name: "{{ role_name | capitalize }} | Set idle screensaver and lock timeouts"
+  ansible.builtin.shell:
+    cmd: |
+      f="{{ config_dir }}/omarchy/shell.json"
+      jq -e '.idle.screensaver == {{ omarchy_idle_screensaver }} and .idle.lock == {{ omarchy_idle_lock }}' "$f" >/dev/null && exit 0
+      tmp=$(mktemp "$f.XXXXXX")
+      jq --indent 2 '.idle.screensaver = {{ omarchy_idle_screensaver }} | .idle.lock = {{ omarchy_idle_lock }}' "$f" >"$tmp" && mv "$tmp" "$f"
+      echo changed
+  register: omarchy_idle
+  changed_when: "'changed' in omarchy_idle.stdout"
+  when: omarchy_shell_json.stat.exists

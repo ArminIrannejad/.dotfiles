@@ -40,6 +40,7 @@ o.rebind("SUPER + SHIFT + S", "Move workspace to right monitor", o.workspaces.mo
 o.bind("SUPER + SHIFT + D", "Google Maps", { webapp = "https://maps.google.com/", focus = true })
 
 o.bind("SUPER + CTRL + SLASH", "Keybindings", { menu = "learn.keybindings" })
+o.bind("SUPER + CTRL + SHIFT + L", "Screensaver", "omarchy-launch-screensaver force")
 
 o.bind("SUPER + R", "Resize mode", hl.dsp.submap("resize"))
 hl.define_submap("resize", function()
