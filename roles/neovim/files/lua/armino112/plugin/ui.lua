@@ -29,10 +29,32 @@ vim.keymap.set("n", "<leader>bp", "<cmd>BufferLineTogglePin<CR>", { desc = "Togg
 vim.keymap.set("n", "<leader>bP", "<cmd>BufferLineGroupClose ungrouped<CR>", { desc = "Delete Non-Pinned Buffers" })
 vim.keymap.set("n", "<leader>bl", "<cmd>BufferLineCloseRight<CR>", { desc = "Delete Buffers to the Right" })
 vim.keymap.set("n", "<leader>bh", "<cmd>BufferLineCloseLeft<CR>", { desc = "Delete Buffers to the Left" })
-vim.keymap.set("n", "<S-h>", "<cmd>BufferLineCyclePrev<CR>", { desc = "Prev Buffer" })
-vim.keymap.set("n", "<S-l>", "<cmd>BufferLineCycleNext<CR>", { desc = "Next Buffer" })
-vim.keymap.set("n", "[b", "<cmd>BufferLineCyclePrev<CR>", { desc = "Prev Buffer" })
-vim.keymap.set("n", "]b", "<cmd>BufferLineCycleNext<CR>", { desc = "Next Buffer" })
+-- Bufferline can't cycle from a buffer it filters out (oil), so remember the
+-- last real buffer per window and cycle as if oil sat in its slot
+local function is_oil(buf) return vim.bo[buf].filetype == "oil" or vim.api.nvim_buf_get_name(buf):match("^oil://") end
+
+vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
+  group = vim.api.nvim_create_augroup("armino112_bufferline_last", { clear = true }),
+  callback = function(args)
+    if vim.bo[args.buf].buflisted and not is_oil(args.buf) then vim.w.bufferline_last = args.buf end
+  end,
+})
+
+local function cycle(dir)
+  if not is_oil(0) then return vim.cmd(dir > 0 and "BufferLineCycleNext" or "BufferLineCyclePrev") end
+  local elements = require("bufferline").get_elements().elements
+  if #elements == 0 then return end
+  local origin = dir > 0 and 0 or #elements + 1
+  for i, el in ipairs(elements) do
+    if el.id == vim.w.bufferline_last then origin = i end
+  end
+  vim.api.nvim_set_current_buf(elements[(origin - 1 + dir) % #elements + 1].id)
+end
+
+vim.keymap.set("n", "<S-h>", function() cycle(-1) end, { desc = "Prev Buffer" })
+vim.keymap.set("n", "<S-l>", function() cycle(1) end, { desc = "Next Buffer" })
+vim.keymap.set("n", "[b", function() cycle(-1) end, { desc = "Prev Buffer" })
+vim.keymap.set("n", "]b", function() cycle(1) end, { desc = "Next Buffer" })
 vim.keymap.set("n", "[B", "<cmd>BufferLineMovePrev<CR>", { desc = "Move buffer prev" })
 vim.keymap.set("n", "]B", "<cmd>BufferLineMoveNext<CR>", { desc = "Move buffer next" })
 
