@@ -8,6 +8,9 @@ font-size = 8
 
 # Window
 window-theme = ghostty
+# No GTK header bar or client-side frame; Hyprland tiles the window.
+window-decoration = none
+gtk-titlebar = false
 window-padding-x = 0
 window-padding-y = 0
 # Spread the leftover pixels from cell rounding evenly and fill them with the
