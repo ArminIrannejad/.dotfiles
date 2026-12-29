@@ -1,0 +1,53 @@
+---
+- name: "{{ role_name | capitalize }} | Ensure config directories exist"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ config_dir }}/ghostty"
+    - "{{ config_dir }}/ghostty/shaders"
+
+- name: "{{ role_name | capitalize }} | Link config"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/config"
+    dest: "{{ config_dir }}/ghostty/config"
+    state: link
+    force: true
+
+- name: "{{ role_name | capitalize }} | Link shaders"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/shaders/{{ item }}"
+    dest: "{{ config_dir }}/ghostty/shaders/{{ item }}"
+    state: link
+    force: true
+  loop:
+    - cursor_warp.glsl
+    - LICENSE
+
+- name: "{{ role_name | capitalize }} | Check for Omarchy"
+  ansible.builtin.stat:
+    path: /usr/share/omarchy
+  register: ghostty_omarchy
+
+# Only switch once Ghostty is installed, or SUPER+Return opens nothing.
+- name: "{{ role_name | capitalize }} | Check for ghostty"
+  ansible.builtin.command:
+    cmd: sh -c 'command -v ghostty'
+  register: ghostty_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: "{{ role_name | capitalize }} | Make Ghostty the Omarchy default terminal"
+  ansible.builtin.copy:
+    dest: "{{ config_dir }}/xdg-terminals.list"
+    content: |
+      # Terminal emulator preference order for xdg-terminal-exec
+      # The first found and valid terminal will be used
+      com.mitchellh.ghostty.desktop
+    mode: "0644"
+  when:
+    - ghostty_omarchy_default_terminal
+    - ghostty_omarchy.stat.exists
+    - ghostty_installed.rc == 0

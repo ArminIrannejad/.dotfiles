@@ -1,0 +1,3 @@
+---
+# Make Ghostty the terminal Omarchy opens (SUPER+Return etc).
+ghostty_omarchy_default_terminal: true

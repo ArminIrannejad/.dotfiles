@@ -1,0 +1,17 @@
+---
+# Ghostty is a desktop terminal; WSL uses Windows Terminal instead.
+- name: "{{ role_name | capitalize }} | Checking for Distribution Config: {{ ansible_facts['distribution'] }}"
+  ansible.builtin.stat:
+    path: "{{ role_path }}/tasks/{{ ansible_facts['distribution'] }}.yml"
+  register: distribution_config
+  when: not ansible_host_environment_is_wsl
+
+- name: "{{ role_name | capitalize }} | Run Tasks: {{ ansible_facts['distribution'] }}"
+  ansible.builtin.include_tasks: "{{ ansible_facts['distribution'] }}.yml"
+  when:
+    - not ansible_host_environment_is_wsl
+    - distribution_config.stat.exists
+
+- name: "{{ role_name | capitalize }} | Configure"
+  ansible.builtin.include_tasks: configure.yml
+  when: not ansible_host_environment_is_wsl

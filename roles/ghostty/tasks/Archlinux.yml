@@ -1,0 +1,7 @@
+---
+- name: "{{ role_name | capitalize }} | Archlinux | Install ghostty"
+  community.general.pacman:
+    name: ghostty
+    state: present
+  become: true
+  when: can_install_packages | default(false)
