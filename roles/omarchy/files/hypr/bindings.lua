@@ -37,7 +37,7 @@ end
 
 o.rebind("SUPER + SHIFT + A", "Move workspace to left monitor", o.workspaces.move_to_monitor("l"))
 o.rebind("SUPER + SHIFT + S", "Move workspace to right monitor", o.workspaces.move_to_monitor("r"))
-o.rebind("SUPER + M", "Minimize window, or restore the last one on an empty workspace", os.getenv("HOME") .. "/.config/hypr/scripts/minimize-toggle")
+o.rebind("SUPER + M", "Minimize window, or restore all on an empty workspace", os.getenv("HOME") .. "/.config/hypr/scripts/minimize-toggle")
 o.bind("SUPER + SHIFT + D", "Google Maps", { webapp = "https://maps.google.com/", focus = true })
 
 o.bind("SUPER + CTRL + SLASH", "Keybindings", { menu = "learn.keybindings" })

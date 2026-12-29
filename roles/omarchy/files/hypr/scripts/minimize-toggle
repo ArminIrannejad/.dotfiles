@@ -1,7 +1,8 @@
 #!/bin/bash
 
-# Like GlazeWM's toggle-minimized: minimize the active window to the dock, and
-# once the workspace has no windows left, bring back the one minimized last.
+# Like GlazeWM's toggle-minimized: minimize the active window to the dock. Once
+# the workspace has no windows left, bring back every window minimized from it,
+# focusing the one minimized last.
 
 read -r WORKSPACE WINDOWS < <(hyprctl activeworkspace -j | jq -r '"\(.id // "") \(.windows // 0)"')
 [[ $WORKSPACE =~ ^[0-9]+$ ]] || exit 1
@@ -10,15 +11,24 @@ if ((WINDOWS > 0)); then
   exec omarchy-hyprland-window-minimize
 fi
 
-ADDRESS=$(hyprctl clients -j | jq -r --arg tag "omarchy-minimized-from-$WORKSPACE" '
+# Oldest first, so the window minimized last ends up focused.
+mapfile -t ADDRESSES < <(hyprctl clients -j | jq -r --arg tag "omarchy-minimized-from-$WORKSPACE" '
   [.[] | select(.workspace.name == "special:minimized")
        | select((.tags // []) | map(rtrimstr("*")) | index($tag))]
-  | sort_by(.focusHistoryID) | first | .address // empty')
-[[ -n $ADDRESS ]] || exit 0
+  | sort_by(.focusHistoryID) | reverse | .[].address')
+((${#ADDRESSES[@]})) || exit 0
 
 # Restore the way the dock does: back on this workspace, without animating in.
-target="window = \"address:$ADDRESS\""
-hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"no_anim\", value = \"1\", $target })" >/dev/null
-hyprctl dispatch "hl.dsp.window.move({ workspace = \"$WORKSPACE\", $target })" >/dev/null
-hyprctl dispatch "hl.dsp.focus({ $target })" >/dev/null
-(sleep 0.4 && hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"no_anim\", value = \"unset\", $target })" >/dev/null) &
+for address in "${ADDRESSES[@]}"; do
+  target="window = \"address:$address\""
+  hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"no_anim\", value = \"1\", $target })" >/dev/null
+  hyprctl dispatch "hl.dsp.window.move({ workspace = \"$WORKSPACE\", $target })" >/dev/null
+done
+hyprctl dispatch "hl.dsp.focus({ window = \"address:${ADDRESSES[-1]}\" })" >/dev/null
+
+(
+  sleep 0.4
+  for address in "${ADDRESSES[@]}"; do
+    hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"no_anim\", value = \"unset\", window = \"address:$address\" })" >/dev/null
+  done
+) &
