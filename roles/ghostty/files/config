@@ -8,8 +8,12 @@ font-size = 8
 
 # Window
 window-theme = ghostty
-window-padding-x = 14
-window-padding-y = 14
+window-padding-x = 0
+window-padding-y = 0
+# Spread the leftover pixels from cell rounding evenly and fill them with the
+# edge cells' background instead of a frame.
+window-padding-balance = true
+window-padding-color = extend
 confirm-close-surface=false
 resize-overlay = never
 gtk-toolbar-style = flat
@@ -30,6 +34,8 @@ shell-integration-features = no-cursor,ssh-env
 # Keyboard bindings
 keybind = shift+insert=paste_from_clipboard
 keybind = control+insert=copy_to_clipboard
+# Ctrl++ is Ctrl+Shift+= on a US layout, which the default ctrl++ bind misses.
+keybind = ctrl+shift+equal=increase_font_size:1
 # Send Shift+Enter as CSI-u so TUIs can distinguish it from Enter.
 keybind = shift+enter=csi:13;2u
 # Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
