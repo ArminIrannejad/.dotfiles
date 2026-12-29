@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# Minimize the active window to the dock, or, when a window was minimized from
+# the current workspace, bring the most recently minimized one back instead.
+
+WORKSPACE=$(hyprctl activeworkspace -j | jq -r '.id // empty')
+[[ $WORKSPACE =~ ^[0-9]+$ ]] || exit 1
+
+ADDRESS=$(hyprctl clients -j | jq -r --arg tag "omarchy-minimized-from-$WORKSPACE" '
+  [.[] | select(.workspace.name == "special:minimized")
+       | select((.tags // []) | map(rtrimstr("*")) | index($tag))]
+  | sort_by(.focusHistoryID) | first | .address // empty')
+
+if [[ -z $ADDRESS ]]; then
+  exec omarchy-hyprland-window-minimize
+fi
+
+# Restore the way the dock does: back on this workspace, without animating in.
+target="window = \"address:$ADDRESS\""
+hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"no_anim\", value = \"1\", $target })" >/dev/null
+hyprctl dispatch "hl.dsp.window.move({ workspace = \"$WORKSPACE\", $target })" >/dev/null
+hyprctl dispatch "hl.dsp.focus({ $target })" >/dev/null
+(sleep 0.4 && hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"no_anim\", value = \"unset\", $target })" >/dev/null) &

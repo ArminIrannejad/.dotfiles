@@ -6,6 +6,7 @@
     mode: "0755"
   loop:
     - "{{ config_dir }}/hypr"
+    - "{{ config_dir }}/hypr/scripts"
     - "{{ config_dir }}/foot"
     - "{{ config_dir }}/omarchy/plugins/{{ omarchy_workspaces_plugin }}"
 

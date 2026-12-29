@@ -4,6 +4,7 @@ omarchy_configs:
   - hypr/bindings.lua
   - hypr/input.lua
   - hypr/workspaces.lua
+  - hypr/scripts/minimize-toggle
   - foot/foot.ini
 # Seconds of idle before the screensaver and the lock; 0 turns them off so the
 # machine stays reachable remotely. SUPER+CTRL+SHIFT+L and SUPER+CTRL+L still work.
