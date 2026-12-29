@@ -17,6 +17,22 @@ vim.keymap.set("n", "<leader>re", tarminal.exec, { desc = "Run command" })
 vim.keymap.set("x", "<leader>ri", tarminal.send_selection, { desc = "Send selection to REPL" })
 vim.keymap.set("n", "<leader>rc", tarminal.send_cell, { desc = "Send cell to REPL" })
 
+-- Terminal splits keep winfixwidth/winfixheight so auto-equalize on split/close
+-- leaves them alone; an explicit <C-w>= should still include them.
+vim.keymap.set("n", "<C-w>=", function()
+  local saved = {}
+  for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    saved[w] = { vim.wo[w].winfixwidth, vim.wo[w].winfixheight }
+    vim.wo[w].winfixwidth, vim.wo[w].winfixheight = false, false
+  end
+  vim.cmd("wincmd =")
+  for w, s in pairs(saved) do
+    if vim.api.nvim_win_is_valid(w) then
+      vim.wo[w].winfixwidth, vim.wo[w].winfixheight = s[1], s[2]
+    end
+  end
+end, { desc = "Equalize all windows" })
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "tarminal",
   callback = function(args)
