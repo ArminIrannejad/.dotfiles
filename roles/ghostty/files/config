@@ -41,8 +41,14 @@ shell-integration-features = no-cursor,ssh-env
 # Keyboard bindings
 keybind = shift+insert=paste_from_clipboard
 keybind = control+insert=copy_to_clipboard
-# Ctrl++ is Ctrl+Shift+= on a US layout, which the default ctrl++ bind misses.
-keybind = ctrl+shift+equal=increase_font_size:1
+# Font size like foot: 0.5pt steps, Ctrl++ (Ctrl+Shift+= on a US layout, which
+# the default ctrl++ bind misses) and the keypad keys.
+keybind = ctrl+equal=increase_font_size:0.5
+keybind = ctrl+shift+equal=increase_font_size:0.5
+keybind = ctrl+numpad_add=increase_font_size:0.5
+keybind = ctrl+minus=decrease_font_size:0.5
+keybind = ctrl+numpad_subtract=decrease_font_size:0.5
+keybind = ctrl+numpad_0=reset_font_size
 # Send Shift+Enter as CSI-u so TUIs can distinguish it from Enter.
 keybind = shift+enter=csi:13;2u
 # Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
