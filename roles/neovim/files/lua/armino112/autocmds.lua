@@ -1,9 +1,11 @@
+-- 0.13 replaced vim.hl.on_yank with vim.hl.hl_op, which also flashes pastes
 local yank_hl = vim.api.nvim_create_augroup("YankHighlight", { clear = true })
-vim.api.nvim_create_autocmd("TextYankPost", {
+local hl_op = vim.hl.hl_op or vim.hl.on_yank
+vim.api.nvim_create_autocmd(vim.hl.hl_op and { "TextYankPost", "TextPutPost" } or "TextYankPost", {
   group    = yank_hl,
   pattern  = "*",
   callback = function()
-    vim.hl.on_yank {
+    hl_op {
       higroup = "IncSearch",
       timeout = 200,
     }
