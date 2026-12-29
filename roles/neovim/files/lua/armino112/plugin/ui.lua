@@ -68,14 +68,17 @@ require("showkeys").setup({
   position = "top-right",
 })
 
-require("smear_cursor").setup({
-  smear_between_buffers = true,
-  smear_insert_mode = true,
-  stiffness = 0.7,
-  trailing_stiffness = 0.4,
-  time_interval = 8,
-  legacy_computing_symbols_support = true,
-})
+-- Kitty and Ghostty smear the cursor themselves; a second smear would stack.
+if not require("armino112.term").has("kitty", "ghostty") then
+  require("smear_cursor").setup({
+    smear_between_buffers = true,
+    smear_insert_mode = true,
+    stiffness = 0.7,
+    trailing_stiffness = 0.4,
+    time_interval = 8,
+    legacy_computing_symbols_support = true,
+  })
+end
 
 vim.o.timeout = true
 vim.o.timeoutlen = 300
