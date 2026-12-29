@@ -1,6 +1,10 @@
 # Dynamic theme colors
 config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
 
+# Bash stays the login shell on Omarchy; start zsh here like foot does. A bare
+# "zsh" (not an sh -c wrapper) lets Ghostty detect it for shell integration.
+command = zsh
+
 # Font
 font-family = "JetBrainsMono Nerd Font"
 font-style = Regular
