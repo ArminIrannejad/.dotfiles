@@ -364,8 +364,10 @@ arch_setup() {
     _cmd "sudo pacman -S --noconfirm openssh"
   fi
 
-  __task "Setting Locale"
-  _cmd "sudo localectl set-locale LANG=en_US.UTF-8"
+  if ! localectl status 2>/dev/null | grep -q "LANG=en_US.UTF-8"; then
+    __task "Setting Locale"
+    _cmd "sudo localectl set-locale LANG=en_US.UTF-8"
+  fi
 }
 
 fedora_setup() {
