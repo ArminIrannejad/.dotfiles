@@ -88,6 +88,12 @@ local wk = require("which-key")
 wk.setup({
   preset = "modern",
   delay = 1000,
+  -- which-key reads the next key with getcharstr(), where <C-c> is an
+  -- interrupt that kills the pending sequence; a <C-c> trigger would swallow
+  -- Neogit's normal-mode <C-c><C-c>/<C-c><C-k>, so leave those to Neovim.
+  filter = function(mapping)
+    return not (mapping.lhs or ""):match("^<[Cc]%-[Cc]>")
+  end,
   spec = {},
   notify = true,
   triggers = {
