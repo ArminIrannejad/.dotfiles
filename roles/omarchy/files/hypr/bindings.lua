@@ -45,6 +45,7 @@ o.bind("SUPER + SHIFT + D", "Google Maps", { webapp = "https://maps.google.com/"
 
 o.bind("SUPER + CTRL + SLASH", "Keybindings", { menu = "learn.keybindings" })
 o.bind("SUPER + CTRL + SHIFT + L", "Screensaver", "omarchy-launch-screensaver force")
+o.bind("CTRL + SHIFT + S", "Screenshot", "omarchy-capture-screenshot")
 
 o.bind("SUPER + R", "Resize mode", hl.dsp.submap("resize"))
 hl.define_submap("resize", function()
