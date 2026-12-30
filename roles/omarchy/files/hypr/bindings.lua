@@ -24,6 +24,9 @@ o.rebind("SUPER + E", "File manager", { omarchy = "files" })
 o.rebind("SUPER + B", "Browser", { omarchy = "browser" })
 o.rebind("SUPER + Y", "YouTube", { webapp = "https://youtube.com/" })
 
+hl.unbind("SUPER + ALT + SPACE")
+o.bind("SUPER + D", "Apps", { ipc = "omarchy.dock.apps" })
+
 local move_directions = {
   { "H", "l", "left" },
   { "J", "d", "down" },
