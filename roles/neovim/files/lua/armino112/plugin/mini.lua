@@ -5,11 +5,29 @@ vim.pack.add({
   { src = 'https://github.com/nvim-mini/mini.ai' },
   { src = 'https://github.com/nvim-mini/mini.surround' },
   { src = 'https://github.com/nvim-mini/mini.hipatterns' },
+  -- Only for its textobjects.scm queries, which mini.ai reads below
+  { src = 'https://github.com/nvim-treesitter/nvim-treesitter-textobjects' },
 })
 
 require("mini.surround").setup({})
 require("mini.jump").setup({})
-require("mini.ai").setup({})
+
+-- `f` is the whole function where tree-sitter has a parser and a textobjects
+-- query for the language, and mini.ai's stock function call elsewhere. `F` is
+-- always the call.
+local ai = require("mini.ai")
+local function_def = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" })
+local function_call = ai.gen_spec.function_call()
+
+ai.setup({
+  custom_textobjects = {
+    f = function(...)
+      local ok, regions = pcall(function_def, ...)
+      return ok and regions or function_call
+    end,
+    F = function_call,
+  },
+})
 
 local jump = MiniJump.jump
 MiniJump.jump = function(...)
