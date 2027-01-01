@@ -207,7 +207,39 @@ vim.api.nvim_create_autocmd("ColorSchemePre", {
   end,
 })
 
-vim.cmd.colorscheme("ayu-dark")
+local colorscheme_file = vim.fs.joinpath(vim.fn.stdpath("state"), "colorscheme")
+local default_colorscheme = "ayu-dark"
+
+local function read_colorscheme()
+  local f = io.open(colorscheme_file)
+  if not f then
+    return nil
+  end
+  local name = vim.trim(f:read("*l") or "")
+  f:close()
+  return name ~= "" and name or nil
+end
+
+local saved_colorscheme = read_colorscheme()
+if not (saved_colorscheme and pcall(vim.cmd.colorscheme, saved_colorscheme)) then
+  vim.cmd.colorscheme(default_colorscheme)
+end
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("colorscheme_persist", { clear = true }),
+  callback = function(args)
+    if args.match == saved_colorscheme then
+      return
+    end
+    vim.fn.mkdir(vim.fs.dirname(colorscheme_file), "p")
+    local f = io.open(colorscheme_file, "w")
+    if f then
+      f:write(args.match, "\n")
+      f:close()
+      saved_colorscheme = args.match
+    end
+  end,
+})
 
 require("armino112.omarchy").watch()
 
