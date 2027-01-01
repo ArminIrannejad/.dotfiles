@@ -5,6 +5,8 @@ require("snacks").setup({
   bigfile = { enabled = true, },
   quickfile = { enabled = true, },
   input = { enabled = true, },
+  -- Needs the kitty graphics protocol, which Windows Terminal lacks
+  image = { enabled = require("armino112.term").has("kitty", "ghostty"), },
   notifier = { enabled = false, timeout = 3000, },
   dashboard = {
     enabled = true,
