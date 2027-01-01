@@ -227,4 +227,5 @@ wk.add({
   { "<leader>f", group = "file" },
   { "<leader>w", group = "window" },
   { "<leader>g", group = "git" },
+  { "<leader>D", group = "debug" },
 })
