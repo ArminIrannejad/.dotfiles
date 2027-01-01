@@ -137,6 +137,81 @@ local function shortened_filename()
   return path
 end
 
+-- lualine's built-in branch component re-resolves the repo from the focused
+-- buffer on every BufEnter and re-reads .git/HEAD on every fs event, so
+-- floats, special buffers and git writing HEAD mid-operation blank it out for
+-- a redraw and it flickers. Track the branch of the working directory instead,
+-- resolve it asynchronously, debounce HEAD changes and keep the last known
+-- name when a lookup fails transiently.
+local branch = { name = "", root = nil, watcher = nil, timer = nil, seq = 0 }
+
+local function branch_lookup()
+  branch.seq = branch.seq + 1
+  local seq = branch.seq
+  local cwd = vim.fn.getcwd()
+  vim.system(
+    { "git", "rev-parse", "--absolute-git-dir", "--abbrev-ref", "HEAD" },
+    { cwd = cwd, text = true },
+    vim.schedule_wrap(function(out)
+      if seq ~= branch.seq then
+        return
+      end
+      if out.code ~= 0 then
+        -- Only clear when the directory is genuinely outside a repo; a failing
+        -- lookup while git holds HEAD.lock keeps the previous name.
+        if (out.stderr or ""):match("not a git repository") then
+          branch.name, branch.root = "", nil
+          if branch.watcher then branch.watcher:stop() end
+          require("lualine").refresh({ place = { "statusline" } })
+        end
+        return
+      end
+      local lines = vim.split(vim.trim(out.stdout), "\n", { plain = true })
+      local git_dir, name = lines[1], lines[2]
+      if name == "HEAD" then
+        local sha = vim.system({ "git", "rev-parse", "--short", "HEAD" }, { cwd = cwd, text = true }):wait()
+        name = sha.code == 0 and vim.trim(sha.stdout) or branch.name
+      end
+      if git_dir ~= branch.root then
+        branch.root = git_dir
+        branch.watch(git_dir)
+      end
+      if name ~= branch.name then
+        branch.name = name
+        require("lualine").refresh({ place = { "statusline" } })
+      end
+    end)
+  )
+end
+
+local function branch_schedule(delay)
+  branch.timer = branch.timer or vim.uv.new_timer()
+  branch.timer:stop()
+  branch.timer:start(delay or 150, 0, vim.schedule_wrap(branch_lookup))
+end
+
+-- Watch the git dir rather than the HEAD file: git replaces HEAD by renaming
+-- HEAD.lock over it, which would orphan a watcher on the file's inode.
+function branch.watch(git_dir)
+  branch.watcher = branch.watcher or vim.uv.new_fs_event()
+  branch.watcher:stop()
+  branch.watcher:start(git_dir, {}, function(err, filename)
+    if not err and (filename == "HEAD" or filename == "reftable") then
+      branch_schedule()
+    end
+  end)
+end
+
+vim.api.nvim_create_autocmd({ "VimEnter", "DirChanged", "FocusGained" }, {
+  group = vim.api.nvim_create_augroup("user_lualine_branch", { clear = true }),
+  callback = function() branch_schedule(0) end,
+})
+branch_schedule(0)
+
+local function stable_branch()
+  return branch.name
+end
+
 local default_separators = require("lualine").get_config().options.section_separators
 
 local function setup_lualine()
@@ -148,6 +223,11 @@ local function setup_lualine()
       section_separators = separators,
     },
     sections = {
+      lualine_b = {
+        { stable_branch, icon = "" },
+        "diff",
+        "diagnostics",
+      },
       lualine_c = {
         shortened_filename,
       },
