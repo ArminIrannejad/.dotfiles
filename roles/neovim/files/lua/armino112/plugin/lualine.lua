@@ -224,7 +224,7 @@ local function setup_lualine()
     },
     sections = {
       lualine_b = {
-        { stable_branch, icon = "" },
+        { stable_branch, icon = "\u{e0a0}" },
         "diff",
         "diagnostics",
       },
