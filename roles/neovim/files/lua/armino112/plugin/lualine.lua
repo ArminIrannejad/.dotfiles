@@ -121,20 +121,36 @@ local function statusline_theme()
   return palette
 end
 
+-- Keep the root and the last few segments: ~/a/b/c/d/e -> ~/…/c/d/e
+local function shorten_path(path)
+  local tail = 3
+  local slash = path:match("[^/](/+)$") and "/" or ""
+  local parts = vim.split((path:gsub("([^/])/+$", "%1")), "/", { plain = true })
+  if #parts <= tail + 1 then
+    return path
+  end
+  local last = vim.list_slice(parts, #parts - tail + 1)
+  return parts[1] .. "/…/" .. table.concat(last, "/") .. slash
+end
+
 local function shortened_filename()
-  local path = vim.fn.expand("%:~:.")
+  local name = vim.api.nvim_buf_get_name(0)
+  -- fnamemodify leaves URI-style names alone, so oil:///home/me/abc/ never gets
+  -- its ~ unless the scheme is taken off first.
+  local scheme, rest = name:match("^(%a[%w+.-]*://)(.*)$")
+  local path
+  if scheme then
+    path = shorten_path(vim.fn.fnamemodify(rest, ":~"))
+    if scheme ~= "oil://" then
+      path = scheme .. path
+    end
+  else
+    path = shorten_path(vim.fn.expand("%:~:."))
+  end
   if path == "" then
     return "[No Name]"
   end
-
-  local parts = vim.split(path, "/", { plain = true })
-  local max_depth = 5
-
-  if #parts > max_depth then
-    local sliced = vim.list_slice(parts, #parts - max_depth + 1, #parts)
-    return ".../" .. table.concat(sliced, "/")
-  end
-  return path
+  return (path:gsub("%%", "%%%%"))
 end
 
 -- lualine's built-in branch component re-resolves the repo from the focused
