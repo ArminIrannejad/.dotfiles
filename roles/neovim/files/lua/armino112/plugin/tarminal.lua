@@ -1,4 +1,10 @@
-vim.pack.add({ "https://github.com/ArminIrannejad/tarminal.nvim" })
+-- load the local checkout when there is one so edits to it show up on restart
+local dev = vim.fs.normalize("~/personal/tarminal.nvim")
+if vim.uv.fs_stat(dev) then
+  vim.opt.runtimepath:prepend(dev)
+else
+  vim.pack.add({ "https://github.com/ArminIrannejad/tarminal.nvim" })
+end
 require("tarminal").setup({
   time_runs = true,
   clear_run = true,
