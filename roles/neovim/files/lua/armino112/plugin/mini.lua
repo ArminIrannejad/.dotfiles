@@ -12,9 +12,6 @@ vim.pack.add({
 require("mini.surround").setup({})
 require("mini.jump").setup({})
 
--- `f` is the whole function where tree-sitter has a parser and a textobjects
--- query for the language, and mini.ai's stock function call elsewhere. `F` is
--- always the call.
 local ai = require("mini.ai")
 local function_def = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" })
 local function_call = ai.gen_spec.function_call()
