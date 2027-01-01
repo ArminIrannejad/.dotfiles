@@ -122,12 +122,6 @@ dap.listeners.before.event_exited.dapui_config = function()
   dapui.close()
 end
 
-dap.listeners.after.event_output.dapui_config = function(_, body)
-  if body.category == "console" then
-    dapui.eval(body.output) -- Sends stdout/stderr to Console
-  end
-end
-
 local function setup_adapters()
   require("mason-nvim-dap").setup({
     ensure_installed = {
